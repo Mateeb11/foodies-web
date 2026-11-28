@@ -1195,9 +1195,6 @@ html[lang="ar"] [lang="en"] {
 .overview__grid--two {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
-.overview .stat__value {
-  overflow-wrap: anywhere;
-}
 .overview__panel h3 {
   margin: 0;
   font-size: 1rem;
