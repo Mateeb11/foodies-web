@@ -25,8 +25,9 @@ export function translate(locale: Locale, key: MessageKey, vars?: Record<string,
   return text;
 }
 
-export function formatMoney(locale: Locale, amount: number): string {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", { style: "currency", currency: "SAR" }).format(amount);
+/** Accepts a number or a numeric string (pydantic serialises Decimal as a string unless told otherwise). */
+export function formatMoney(locale: Locale, amount: number | string): string {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", { style: "currency", currency: "SAR" }).format(Number(amount));
 }
 
 export function formatDate(locale: Locale, iso: string): string {
@@ -58,7 +59,7 @@ interface I18n {
   dir: "ltr" | "rtl";
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   setLocale: (locale: Locale) => void;
-  money: (amount: number) => string;
+  money: (amount: number | string) => string;
 }
 
 const fallback: I18n = {
@@ -113,6 +114,17 @@ export function useAdoptProfileLocale(profileLocale: Locale | undefined) {
   useEffect(() => {
     if (profileLocale && !storedLocale()) setLocale(profileLocale);
   }, [profileLocale, setLocale]);
+}
+
+/** English, left-to-right subtree (the admin console), whatever the user's chat language is. */
+export function EnglishOnly({ children }: { children: ReactNode }) {
+  return (
+    <I18nContext.Provider value={fallback}>
+      <div dir="ltr" lang="en">
+        {children}
+      </div>
+    </I18nContext.Provider>
+  );
 }
 
 export function useI18n(): I18n {

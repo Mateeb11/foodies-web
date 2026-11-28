@@ -172,8 +172,8 @@ export interface ConversationDetail {
 
 export interface FeedbackWithContext extends Feedback {
   conversation_id: string;
-  email: string;
   message_excerpt: string;
+  user_email: string;
 }
 
 export interface FeedbackStats {

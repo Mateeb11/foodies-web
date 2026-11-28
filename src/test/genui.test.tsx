@@ -35,7 +35,7 @@ next = QuickReplies(["Yes", "No"])`;
 
   it("keeps item ids and reasons as props (positional object array)", () => {
     const result = parse(recommendationExample);
-    const cards = (result.root?.props.children as { typeName: string; props: Record<string, unknown> }[])[0];
+    const cards = (result.root!.props.children as { typeName: string; props: Record<string, unknown> }[])[0];
     expect(cards.typeName).toBe("MenuItemCards");
     expect(cards.props.items).toEqual([
       { id: "6f1c2a9e-4b7d-4c1e-9a3f-2d8b5e7c1a04", reason: expect.stringContaining("Butter Chicken") },
