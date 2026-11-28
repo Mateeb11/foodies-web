@@ -1,0 +1,150 @@
+{
+  "root": "Reply",
+  "components": {
+    "Reply": {
+      "signature": "Reply(children: (MenuItemCards | OrderCard | RestaurantPicker | QuickReplies)[])",
+      "description": "Root container. Put the components for this reply in order."
+    },
+    "MenuItemCards": {
+      "signature": "MenuItemCards(items: {id: string, reason: string}[])",
+      "description": "Show menu items as cards. Pass item ids from recommend/search_menu results and a short reason per item. Never pass names or prices."
+    },
+    "OrderCard": {
+      "signature": "OrderCard(orderId: string)",
+      "description": "Show a draft order so the user can review and confirm it. Pass the order_id returned by propose_order."
+    },
+    "RestaurantPicker": {
+      "signature": "RestaurantPicker()",
+      "description": "Show a map so the user can pick their restaurant or drop a pin. Use when you need the restaurant and the user has not named one."
+    },
+    "QuickReplies": {
+      "signature": "QuickReplies(options: string[])",
+      "description": "2–4 short tappable next steps, in the user's language."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Reply": {
+        "$ref": "#/$defs/Reply"
+      },
+      "MenuItemCards": {
+        "$ref": "#/$defs/MenuItemCards"
+      },
+      "OrderCard": {
+        "$ref": "#/$defs/OrderCard"
+      },
+      "RestaurantPicker": {
+        "$ref": "#/$defs/RestaurantPicker"
+      },
+      "QuickReplies": {
+        "$ref": "#/$defs/QuickReplies"
+      }
+    },
+    "required": [
+      "Reply",
+      "MenuItemCards",
+      "OrderCard",
+      "RestaurantPicker",
+      "QuickReplies"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Reply": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MenuItemCards"
+                },
+                {
+                  "$ref": "#/$defs/OrderCard"
+                },
+                {
+                  "$ref": "#/$defs/RestaurantPicker"
+                },
+                {
+                  "$ref": "#/$defs/QuickReplies"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root container. Put the components for this reply in order."
+      },
+      "MenuItemCards": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Show menu items as cards. Pass item ids from recommend/search_menu results and a short reason per item. Never pass names or prices."
+      },
+      "OrderCard": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false,
+        "description": "Show a draft order so the user can review and confirm it. Pass the order_id returned by propose_order."
+      },
+      "RestaurantPicker": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Show a map so the user can pick their restaurant or drop a pin. Use when you need the restaurant and the user has not named one."
+      },
+      "QuickReplies": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "2–4 short tappable next steps, in the user's language."
+      }
+    }
+  },
+  "id": "foodies"
+}
