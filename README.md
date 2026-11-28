@@ -82,6 +82,24 @@ npm run genui:prompt # regenerate genui/prompt.txt from the component library
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon key (public by design; RLS protects the data) |
 | `VITE_USE_MOCKS` | `true` to use the in-browser mock API instead of the agent (default `false`) |
 
+## Run with Docker
+
+```sh
+docker build -t foodies-web \
+  --build-arg VITE_AGENT_URL=http://localhost:8080 \
+  --build-arg VITE_SUPABASE_URL=https://<ref>.supabase.co \
+  --build-arg VITE_SUPABASE_ANON_KEY=<anon key> .
+docker run --rm -p 8081:8080 foodies-web    # http://localhost:8081
+```
+
+Node builds the app, then an unprivileged nginx serves `dist/` with an SPA fallback (`nginx.conf`: every
+unknown path loads `index.html`, like `vercel.json`). Vite inlines `VITE_*` variables at **build** time, so they are
+build args (`VITE_USE_MOCKS` too, default `false`); a different agent or project means a rebuild. That is simpler
+than a runtime `env.js` substitution and needs no code change; the anon key is public by design. The agent must
+allow the origin (`ALLOWED_ORIGINS=http://localhost:8081`). To run web, agent and docs together, use
+`compose.yaml` in [foodies-agent](https://github.com/Mateeb11/foodies-agent#run-with-docker). Vercel deploys
+are unchanged.
+
 ## Deploy (Vercel)
 
 Import the repo as a Vite project (build `npm run build`, output `dist`), set the four env vars, deploy.
