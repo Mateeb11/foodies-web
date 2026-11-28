@@ -46,8 +46,17 @@ export function MemoryDrawer({ open, onClose }: { open: boolean; onClose: () => 
         }))
         .filter((g) => g.items.length)
     : [];
-  const loves = data?.affinities.filter((a) => a.score > 0).slice(0, 6) ?? [];
-  const avoids = data?.affinities.filter((a) => a.score < 0).slice(0, 4) ?? [];
+  // Readable labels, without spice levels (shown as a preference) and without duplicates such as the
+  // dish family "butter_chicken" and the stated like "butter chicken".
+  const labels = (keep: (score: number) => boolean, max: number) => [
+    ...new Set(
+      (data?.affinities ?? [])
+        .filter((a) => keep(a.score) && a.attribute_type !== "spice")
+        .map((a) => a.attribute_value.replaceAll("_", " ")),
+    ),
+  ].slice(0, max);
+  const loves = labels((s) => s > 0, 6);
+  const avoids = labels((s) => s < 0, 4);
   const empty = data && !groups.length && !loves.length && !avoids.length && !data.recent_ratings.length;
 
   return (
@@ -90,12 +99,12 @@ export function MemoryDrawer({ open, onClose }: { open: boolean; onClose: () => 
             <h3>{t("memory.fromRatings")}</h3>
             {loves.length > 0 && (
               <p>
-                <strong>{t("memory.loves")}:</strong> {loves.map((a) => a.attribute_value.replaceAll("_", " ")).join(", ")}
+                <strong>{t("memory.loves")}:</strong> {loves.join(", ")}
               </p>
             )}
             {avoids.length > 0 && (
               <p>
-                <strong>{t("memory.avoids")}:</strong> {avoids.map((a) => a.attribute_value.replaceAll("_", " ")).join(", ")}
+                <strong>{t("memory.avoids")}:</strong> {avoids.join(", ")}
               </p>
             )}
           </section>
