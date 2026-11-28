@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Restaurant } from "../../api/types";
 
-export const RIYADH = { lat: 24.7136, lng: 46.6753, zoom: 11 };
+const RIYADH = { lat: 24.7136, lng: 46.6753, zoom: 11 };
 
 const PIN_SVG = `<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 28 25 28 14.5 28 7 22.4 1.5 15 1.5S2 7 2 14.5C2 25 15 39 15 39Z" fill="var(--primary)" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>`;
 

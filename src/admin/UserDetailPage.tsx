@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useRef } from "react";
 import Markdown from "react-markdown";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/api";
-import type { Preference, UserSummary } from "../api/types";
+import type { Preference } from "../api/types";
 import { preferenceText } from "../chat/MemoryDrawer";
 import { formatDate, useI18n } from "../i18n/i18n";
 import { ErrorText, Loading } from "../ui/bits";
@@ -27,7 +27,7 @@ function PrefRow({ p, byId }: { p: Preference; byId: Map<string, Preference> }) 
       </td>
       <td>{p.strength > 0 ? `+${p.strength}` : p.strength}</td>
       <td>
-        <span className={`chip status-${p.status}`}>{p.status}</span>
+        <span className={p.status === "active" ? "chip chip--green" : p.status === "superseded" ? "chip chip--warn" : "chip"}>{p.status}</span>
       </td>
       <td>{p.source}</td>
       <td className="small">{formatDate(locale, p.created_at)}</td>
@@ -37,20 +37,13 @@ function PrefRow({ p, byId }: { p: Preference; byId: Map<string, Preference> }) 
 
 function SummaryBox({ userId }: { userId: string }) {
   const { locale } = useI18n();
-  const [summary, setSummary] = useState<UserSummary | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-
-  const load = (refresh: boolean) => {
-    setBusy(true);
-    setError(null);
-    api.admin
-      .summary(userId, refresh)
-      .then(setSummary)
-      .catch(setError)
-      .finally(() => setBusy(false));
-  };
-  useEffect(() => load(false), [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Regenerate = reload with refresh=true, once; switching users loads the cached summary.
+  const regenerate = useRef(false);
+  const { data: summary, error, loading: busy, reload } = useLoad(() => {
+    const refresh = regenerate.current;
+    regenerate.current = false;
+    return api.admin.summary(userId, refresh);
+  }, [userId]);
 
   return (
     <section className="panel summary">
@@ -58,7 +51,10 @@ function SummaryBox({ userId }: { userId: string }) {
         <h2>Taste summary</h2>
         <span className="badge badge--ai">AI-generated</span>
         <span className="spacer" />
-        <button type="button" className="btn btn--sm" disabled={busy} onClick={() => load(true)}>
+        <button type="button" className="btn btn--sm" disabled={busy} onClick={() => {
+            regenerate.current = true;
+            reload();
+          }}>
           {busy ? "Generating…" : "Regenerate"}
         </button>
       </header>
@@ -190,7 +186,7 @@ export function UserDetailPage() {
 
       <section className="panel">
         <h2>Conversations</h2>
-        {convs.data ? <ConversationTable rows={convs.data} /> : <Loading />}
+        {convs.data ? <ConversationTable rows={convs.data} /> : convs.error ? <ErrorText error={convs.error} /> : <Loading />}
       </section>
     </div>
   );

@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { signIn, useSession } from "./auth/auth";
 import { config } from "./config";
 import { useI18n } from "./i18n/i18n";
-import { LanguageToggle, Logo, ThemeToggle } from "./ui/bits";
+import { errorMessage, LanguageToggle, Logo, ThemeToggle } from "./ui/bits";
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -24,7 +24,7 @@ export function LoginPage() {
       await signIn(email, password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
     }

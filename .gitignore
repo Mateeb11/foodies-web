@@ -37,3 +37,6 @@ supabase/.branches/
 # Claude Code local settings
 .claude/settings.local.json
 .vercel
+
+# Third-party Claude Code skills installed locally (not part of this repo)
+.claude/skills/

@@ -5,7 +5,7 @@ import { streamChat } from "../api/chat";
 import { ApiError } from "../api/client";
 import type { ConversationOverview, Message } from "../api/types";
 import { GenUIContext } from "../genui/context";
-import { useI18n } from "../i18n/i18n";
+import { localName, useI18n } from "../i18n/i18n";
 import { HeaderActions, Logo } from "../ui/bits";
 import type { SendExtras } from "./AssistantMessage";
 import { Composer } from "./Composer";
@@ -158,7 +158,7 @@ export function ChatPage() {
   }
 
   const genui = useMemo(() => ({ busy, readOnly: false }), [busy]);
-  const restaurantName = restaurant ? (locale === "ar" && restaurant.name_ar ? restaurant.name_ar : restaurant.name) : null;
+  const restaurantName = restaurant ? localName(locale, restaurant) : null;
 
   return (
     <div className="app">
@@ -210,11 +210,11 @@ export function ChatPage() {
         </GenUIContext.Provider>
 
         <div className="chat__composer">
-          <Composer disabled={busy} onSend={(text) => send(text)} />
+          <Composer disabled={busy} onSend={send} />
         </div>
       </main>
 
-      <MemoryDrawer open={memoryOpen} onClose={() => setMemoryOpen(false)} />
+      {memoryOpen && <MemoryDrawer onClose={() => setMemoryOpen(false)} />}
     </div>
   );
 }

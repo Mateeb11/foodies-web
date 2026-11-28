@@ -121,12 +121,6 @@ export const en = {
 
   "common.loading": "Loading…",
   "common.waking": "Waking up the assistant service — the first request can take up to a minute.",
-  "common.save": "Save",
-  "common.saved": "Saved",
-  "common.remove": "Remove",
-  "common.error": "Error",
-  "common.back": "Back",
-  "common.never": "never",
 };
 
 export type MessageKey = keyof typeof en;

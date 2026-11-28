@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/api";
 import { excerptProse } from "../genui/split";
 import { formatRelative, useI18n } from "../i18n/i18n";
-import { ErrorText, Loading } from "../ui/bits";
+import { ErrorText, Loading, pct, Tile } from "../ui/bits";
 import { useLoad } from "../ui/useLoad";
 
 const PAGE = 20;
@@ -26,22 +26,10 @@ export function FeedbackPage() {
     <div className="page">
       <h1>Feedback</h1>
       <div className="stats">
-        <div className="stat">
-          <span className="stat__value">{data.helpful_pct == null ? "—" : `${Math.round(data.helpful_pct)}%`}</span>
-          <span className="stat__label">helpful</span>
-        </div>
-        <div className="stat">
-          <span className="stat__value">{data.total}</span>
-          <span className="stat__label">ratings</span>
-        </div>
-        <div className="stat">
-          <span className="stat__value">{data.helpful}</span>
-          <span className="stat__label">👍</span>
-        </div>
-        <div className="stat">
-          <span className="stat__value">{data.not_helpful}</span>
-          <span className="stat__label">👎</span>
-        </div>
+        <Tile value={pct(data.helpful_pct)} label="helpful" />
+        <Tile value={data.total} label="ratings" />
+        <Tile value={data.helpful} label="👍" />
+        <Tile value={data.not_helpful} label="👎" />
       </div>
 
       <div className="row">
@@ -68,7 +56,7 @@ export function FeedbackPage() {
               </Link>
             </div>
             {f.comment && <p>“{f.comment}”</p>}
-            <p className="muted small excerpt">{excerptProse(f.message_excerpt)}</p>
+            <p className="muted small truncate">{excerptProse(f.message_excerpt)}</p>
           </li>
         ))}
       </ul>

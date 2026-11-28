@@ -2,10 +2,10 @@
 // index.html sets `data-theme` before the first paint (same logic), so there is no flash.
 import { useCallback, useEffect, useState } from "react";
 
-export type Theme = "light" | "dark";
-export const THEME_KEY = "foodies.theme";
+type Theme = "light" | "dark";
+const THEME_KEY = "foodies.theme";
 
-export function storedTheme(): Theme | null {
+function storedTheme(): Theme | null {
   try {
     const v = localStorage.getItem(THEME_KEY);
     return v === "light" || v === "dark" ? v : null;
@@ -18,7 +18,7 @@ function systemTheme(): Theme {
   return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function applyTheme(theme: Theme) {
+function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
 }
 

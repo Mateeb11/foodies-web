@@ -31,7 +31,7 @@ export function ConversationList({
         {conversations?.map((c) => (
           <li key={c.id}>
             <NavLink to={`/c/${c.id}`} className={({ isActive }) => (isActive ? "conv conv--active" : "conv")} onClick={onNavigate}>
-              <span className="conv__title">{c.title || "…"}</span>
+              <span className="conv__title truncate">{c.title || "…"}</span>
               <span className="conv__time">{formatRelative(locale, c.updated_at)}</span>
             </NavLink>
             <button

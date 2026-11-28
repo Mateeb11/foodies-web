@@ -15,3 +15,6 @@ export const GenUIContext = createContext<GenUIContextValue>({ busy: false, read
 export function useGenUI(): GenUIContextValue {
   return useContext(GenUIContext);
 }
+
+/** Only complete UUIDs are fetched, so half-streamed ids never hit the API. */
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

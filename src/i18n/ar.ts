@@ -124,10 +124,4 @@ export const ar: Record<MessageKey, string> = {
 
   "common.loading": "لحظة…",
   "common.waking": "المساعد يصحى، أول طلب ممكن ياخذ لين دقيقة.",
-  "common.save": "احفظ",
-  "common.saved": "انحفظ",
-  "common.remove": "شيل",
-  "common.error": "خطأ",
-  "common.back": "رجوع",
-  "common.never": "ولا مرة",
 };

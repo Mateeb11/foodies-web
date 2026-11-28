@@ -2,16 +2,15 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/api";
 import type { CountItem, RankedItem, UserRef } from "../api/types";
-import { allergenLabel, formatMoney, formatRelative } from "../i18n/i18n";
-import { ErrorText, Loading } from "../ui/bits";
+import { allergenLabel, formatMoney, formatRelative, prettifyId } from "../i18n/i18n";
+import { ErrorText, Loading, pct, Tile } from "../ui/bits";
 import { useLoad } from "../ui/useLoad";
 
 /** Admin landing page: a general picture of every user (GET /admin/overview, aggregated in core). */
 export function OverviewPage() {
-  const { data, error, loading } = useLoad(() => api.admin.overview(), []);
-  if (loading && !data) return <Loading />;
-  if (!data) return <ErrorText error={error} />;
-  const o = data;
+  const { data: o, error, loading } = useLoad(() => api.admin.overview(), []);
+  if (loading && !o) return <Loading />;
+  if (!o) return <ErrorText error={error} />;
   const evolved = o.preferences_superseded + o.preferences_retracted;
 
   return (
@@ -24,7 +23,7 @@ export function OverviewPage() {
         <Tile value={o.orders_served} label="orders served" sub={o.avg_order_value == null ? undefined : `avg ${formatMoney("en", o.avg_order_value)}`} />
         <Tile value={sar(o.revenue)} label="revenue (SAR)" sub="from served orders" />
         <Tile value={o.avg_rating == null ? "—" : `★ ${o.avg_rating.toFixed(1)}`} label="avg item rating" sub={`${o.ratings} ratings`} />
-        <Tile to="/admin/feedback" value={o.feedback_helpful_pct == null ? "—" : `${Math.round(o.feedback_helpful_pct)}%`} label="helpful feedback" sub={`${o.feedback_total} 👍/👎`} />
+        <Tile to="/admin/feedback" value={pct(o.feedback_helpful_pct)} label="helpful feedback" sub={`${o.feedback_total} 👍/👎`} />
       </section>
 
       <div className="overview__grid overview__grid--two">
@@ -36,7 +35,7 @@ export function OverviewPage() {
         </Panel>
         <Panel title="Top cuisines" note="users with a positive taste affinity">
           <Bars
-            rows={o.top_cuisines.map((c) => ({ label: cap(c.cuisine), count: c.users, users: c.user_refs }))}
+            rows={o.top_cuisines.map((c) => ({ label: prettifyId(c.cuisine), count: c.users, users: c.user_refs }))}
             unit="user"
           />
         </Panel>
@@ -52,13 +51,13 @@ export function OverviewPage() {
           <Bars rows={o.allergies.map((a) => ({ ...a, label: allergenLabel("en", a.label) }))} unit="user" />
         </Panel>
         <Panel title="Diets">
-          <Bars rows={o.diets.map((d) => ({ ...d, label: cap(d.label) }))} unit="user" />
+          <Bars rows={pretty(o.diets)} unit="user" />
         </Panel>
         <Panel title="Likes">
-          <Bars rows={o.likes.map((d) => ({ ...d, label: cap(d.label) }))} unit="user" />
+          <Bars rows={pretty(o.likes)} unit="user" />
         </Panel>
         <Panel title="Dislikes">
-          <Bars rows={o.dislikes.map((d) => ({ ...d, label: cap(d.label) }))} unit="user" />
+          <Bars rows={pretty(o.dislikes)} unit="user" />
         </Panel>
         <Panel title="Spice preference">
           <Bars rows={o.spice} unit="user" />
@@ -72,7 +71,7 @@ export function OverviewPage() {
       <section className="stats" aria-label="Memory health">
         <Tile value={o.preferences_total} label="preferences stored" sub={`${o.preferences_active} active`} />
         <Tile
-          value={o.preferences_total ? `${Math.round((100 * evolved) / o.preferences_total)}%` : "—"}
+          value={o.preferences_total ? pct((100 * evolved) / o.preferences_total) : "—"}
           label="superseded or retracted"
           sub={`${o.preferences_superseded} superseded · ${o.preferences_retracted} retracted`}
         />
@@ -84,10 +83,10 @@ export function OverviewPage() {
       <ul className="recent-list panel">
         {o.recent.map((c) => (
           <li key={c.id}>
-            <Link to={`/admin/users/${c.user_id}`} className="recent-list__user">
+            <Link to={`/admin/users/${c.user_id}`} className="recent-list__user truncate">
               {c.display_name}
             </Link>
-            <Link to={`/admin/conversations/${c.id}`} className="recent-list__title" dir="auto">
+            <Link to={`/admin/conversations/${c.id}`} className="recent-list__title truncate" dir="auto">
               {c.title || "Untitled"}
             </Link>
             <span className="muted small recent-list__meta">
@@ -97,23 +96,6 @@ export function OverviewPage() {
         ))}
       </ul>
     </div>
-  );
-}
-
-function Tile({ value, label, sub, to }: { value: ReactNode; label: string; sub?: string; to?: string }) {
-  const body = (
-    <>
-      <span className="stat__value">{value}</span>
-      <span className="stat__label">{label}</span>
-      {sub && <span className="stat__sub">{sub}</span>}
-    </>
-  );
-  return to ? (
-    <Link to={to} className="stat stat--link">
-      {body}
-    </Link>
-  ) : (
-    <div className="stat">{body}</div>
   );
 }
 
@@ -134,14 +116,9 @@ function Bars({ rows, unit }: { rows: CountItem[]; unit: string }) {
   return (
     <ul className="bars">
       {rows.map((r) => (
-        <li key={r.label} className="bars__row" title={`${r.label}: ${r.count} ${unit}${r.count === 1 ? "" : "s"}`}>
-          <span className="bars__label">{r.label}</span>
-          <span className="bars__track" aria-hidden="true">
-            <span className="bars__fill" style={{ inlineSize: `${(100 * r.count) / max}%` }} />
-          </span>
-          <span className="bars__value">{r.count}</span>
+        <BarRow key={r.label} label={r.label} ratio={r.count / max} title={`${r.label}: ${r.count} ${unit}${r.count === 1 ? "" : "s"}`} value={r.count}>
           {r.users.length > 0 && <Users users={r.users} />}
-        </li>
+        </BarRow>
       ))}
     </ul>
   );
@@ -153,27 +130,42 @@ function Ranked({ rows }: { rows: RankedItem[] }) {
   return (
     <ul className="bars">
       {rows.map((r) => (
-        <li
+        <BarRow
           key={r.id}
-          className="bars__row"
+          ratio={r.orders / max}
           title={`${r.name}: ${r.orders} orders${r.avg_rating == null ? "" : `, ★ ${r.avg_rating.toFixed(1)} from ${r.ratings} ratings`}`}
-        >
-          <span className="bars__label">
-            {r.name}
-            {r.subtitle && <span className="muted small"> · {r.subtitle}</span>}
-          </span>
-          <span className="bars__track" aria-hidden="true">
-            <span className="bars__fill" style={{ inlineSize: `${(100 * r.orders) / max}%` }} />
-          </span>
-          <span className="bars__value">
-            {r.orders}
-            <span className="muted small"> {r.avg_rating == null ? "· no ratings" : `· ★ ${r.avg_rating.toFixed(1)}`}</span>
-          </span>
-        </li>
+          label={
+            <>
+              {r.name}
+              {r.subtitle && <span className="muted small"> · {r.subtitle}</span>}
+            </>
+          }
+          value={
+            <>
+              {r.orders}
+              <span className="muted small"> {r.avg_rating == null ? "· no ratings" : `· ★ ${r.avg_rating.toFixed(1)}`}</span>
+            </>
+          }
+        />
       ))}
     </ul>
   );
 }
+
+function BarRow({ label, value, ratio, title, children }: { label: ReactNode; value: ReactNode; ratio: number; title: string; children?: ReactNode }) {
+  return (
+    <li className="bars__row" title={title}>
+      <span className="bars__label">{label}</span>
+      <span className="bars__track" aria-hidden="true">
+        <span className="bars__fill" style={{ inlineSize: `${100 * ratio}%` }} />
+      </span>
+      <span className="bars__value">{value}</span>
+      {children}
+    </li>
+  );
+}
+
+const pretty = (rows: CountItem[]) => rows.map((d) => ({ ...d, label: prettifyId(d.label) }));
 
 function Users({ users }: { users: UserRef[] }) {
   return (
@@ -191,9 +183,4 @@ function Users({ users }: { users: UserRef[] }) {
 /** Whole riyals for a headline tile ("1,301", the label says SAR); exact amounts stay on the order pages. */
 function sar(amount: number | string) {
   return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(Number(amount));
-}
-
-function cap(s: string) {
-  const words = s.replace(/[_-]+/g, " ").trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }

@@ -6,7 +6,7 @@ import { en, type MessageKey } from "./en";
 const dictionaries = { en, ar };
 const STORAGE_KEY = "foodies.locale";
 
-export function storedLocale(): Locale | null {
+function storedLocale(): Locale | null {
   try {
     const v = localStorage.getItem(STORAGE_KEY);
     return v === "ar" || v === "en" ? v : null;
@@ -19,7 +19,7 @@ function browserLocale(): Locale {
   return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("ar") ? "ar" : "en";
 }
 
-export function translate(locale: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
+function translate(locale: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
   let text = dictionaries[locale][key] ?? en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, String(v));
   return text;
@@ -29,14 +29,30 @@ export function translate(locale: Locale, key: MessageKey, vars?: Record<string,
 export function allergenLabel(locale: Locale, id: string): string {
   const key = `allergen.${id}`;
   if (key in en) return translate(locale, key as MessageKey);
+  return prettifyId(id);
+}
+
+/** `tree_nut` → "Tree nut". */
+export function prettifyId(id: string): string {
   const words = id.replace(/[_-]+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Arabic name when the UI is Arabic and one exists, else the English name. */
+export function localName(locale: Locale, x: { name: string; name_ar?: string | null }): string {
+  return locale === "ar" && x.name_ar ? x.name_ar : x.name;
+}
+
 /** Accepts a number or a numeric string (pydantic serialises Decimal as a string unless told otherwise). */
 export function formatMoney(locale: Locale, amount: number | string): string {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", { style: "currency", currency: "SAR" }).format(Number(amount));
+  return moneyFormat[locale].format(Number(amount));
 }
+// Formatters are built once per locale: they run for every price and timestamp on screen.
+const moneyFormat: Record<Locale, Intl.NumberFormat> = {
+  en: new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR" }),
+  ar: new Intl.NumberFormat("ar-SA", { style: "currency", currency: "SAR" }),
+};
+const relativeFormat = new Map<Locale, Intl.RelativeTimeFormat>();
 
 export function formatDate(locale: Locale, iso: string): string {
   return new Date(iso).toLocaleString(locale === "ar" ? "ar-SA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -44,7 +60,8 @@ export function formatDate(locale: Locale, iso: string): string {
 
 export function formatRelative(locale: Locale, iso: string): string {
   const diff = (new Date(iso).getTime() - Date.now()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  let rtf = relativeFormat.get(locale);
+  if (!rtf) relativeFormat.set(locale, (rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })));
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ["second", 60],
     ["minute", 60],

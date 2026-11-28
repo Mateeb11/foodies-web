@@ -6,7 +6,6 @@ import type {
   AdminSettings,
   AdminUserDetail,
   AgentSettings,
-  Conversation,
   ConversationDetail,
   ConversationOverview,
   Feedback,
@@ -38,7 +37,6 @@ export const api = {
 
   conversations: () => request<ConversationOverview[]>("GET", "/conversations"),
   conversation: (id: string) => request<ConversationDetail>("GET", `/conversations/${q(id)}`),
-  renameConversation: (id: string, title: string) => request<Conversation>("PATCH", `/conversations/${q(id)}`, { title }),
   deleteConversation: (id: string) => request<void>("DELETE", `/conversations/${q(id)}`),
   feedback: (messageId: string, helpful: boolean, comment?: string) =>
     request<Feedback>("POST", `/messages/${q(messageId)}/feedback`, { helpful, comment }),

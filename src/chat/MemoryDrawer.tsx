@@ -15,18 +15,16 @@ export function preferenceText(p: Preference, money: (n: number) => string): str
   return p.value && p.value !== p.subject ? `${subject}: ${p.value}` : subject;
 }
 
-export function MemoryDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Mounted only while open, so each opening loads fresh memory. */
+export function MemoryDrawer({ onClose }: { onClose: () => void }) {
   const { t, money } = useI18n();
-  const { data, setData, error, loading, reload } = useLoad(() => (open ? api.memory() : Promise.resolve(null)), [open]);
+  const { data, setData, error, loading, reload } = useLoad(() => api.memory(), []);
 
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
+  }, [onClose]);
 
   async function remove(id: string) {
     if (!data) return;

@@ -3,11 +3,21 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { api } from "../../api/api";
 import type { Restaurant } from "../../api/types";
-import { useI18n } from "../../i18n/i18n";
+import { localName, useI18n } from "../../i18n/i18n";
 import { useGenUI } from "../context";
 import type { PickerMap } from "./leafletMap";
 
 type Point = { lat: number; lng: number };
+
+// One request per page for the full list, shared by every picker; a failure is retried on the next mount.
+let restaurantsOnce: Promise<Restaurant[]> | null = null;
+function loadRestaurants(): Promise<Restaurant[]> {
+  restaurantsOnce ??= api.restaurants().catch(() => {
+    restaurantsOnce = null;
+    return [];
+  });
+  return restaurantsOnce;
+}
 
 function RestaurantPickerView() {
   const { t, locale } = useI18n();
@@ -19,10 +29,10 @@ function RestaurantPickerView() {
   const [nearby, setNearby] = useState<Restaurant[] | null>(null);
   const [pin, setPin] = useState<Point | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const label = (r: Restaurant) => (locale === "ar" && r.name_ar ? r.name_ar : r.name);
+  const label = (r: Restaurant) => localName(locale, r);
 
   useEffect(() => {
-    api.restaurants().then(setAll).catch(() => setAll([]));
+    loadRestaurants().then(setAll);
   }, []);
 
   useEffect(() => {
@@ -54,7 +64,7 @@ function RestaurantPickerView() {
   }, []);
 
   useEffect(() => {
-    map?.setRestaurants(all, (r) => (locale === "ar" && r.name_ar ? r.name_ar : r.name));
+    map?.setRestaurants(all, (r) => localName(locale, r));
   }, [all, locale, map]);
 
   const choose = (r: Restaurant) =>
@@ -89,7 +99,7 @@ function RestaurantPickerView() {
           ))}
         </select>
       </div>
-      <ul className="picker__list">
+      <ul className="plain-list">
         {list.map((r) => (
           <li key={r.id} className={highlight === r.id ? "picker__row picker__row--hl" : "picker__row"}>
             <div>

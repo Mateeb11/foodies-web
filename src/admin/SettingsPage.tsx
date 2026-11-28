@@ -3,7 +3,7 @@ import { api } from "../api/api";
 import type { ModelOption } from "../api/models";
 import type { AgentSettings, Provider } from "../api/types";
 import { formatDate, useI18n } from "../i18n/i18n";
-import { ErrorText, Loading } from "../ui/bits";
+import { ErrorText, errorMessage, Loading } from "../ui/bits";
 import { useLoad } from "../ui/useLoad";
 
 const PROVIDERS: { id: Provider; label: string }[] = [
@@ -57,7 +57,7 @@ export function SettingsPage() {
       setStatus({ ok: true, text: okText });
       reload();
     } catch (e) {
-      setStatus({ ok: false, text: e instanceof Error ? e.message : String(e) });
+      setStatus({ ok: false, text: errorMessage(e) });
     } finally {
       setSaving(false);
     }

@@ -4,9 +4,8 @@ import { z } from "zod";
 import { api } from "../../api/api";
 import type { KitchenStatus, Order } from "../../api/types";
 import { useI18n } from "../../i18n/i18n";
-import { useGenUI } from "../context";
+import { UUID, useGenUI } from "../context";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const POLL_MS = 3000;
 const STEPS: KitchenStatus[] = ["confirmed", "preparing", "served"];
 const statusKey = (s: KitchenStatus) => `order.status.${s}` as const;
@@ -47,10 +46,10 @@ function OrderCardView({ orderId }: { orderId: string }) {
   const [comments, setComments] = useState<Record<string, string>>({});
   const valid = UUID.test(orderId ?? "");
 
-  // Load on mount, and again whenever a reply finishes (`busy` → false): the agent may have replaced this
-  // draft with a newer cart, which cancels it.
+  // Load on mount, and again whenever a reply finishes (`busy` → false) while this is still a draft: the agent
+  // may have replaced it with a newer cart, which cancels it. Other states only change by polling or a button.
   useEffect(() => {
-    if (!valid || (busy && order)) return;
+    if (!valid || (order && (busy || order.status !== "draft"))) return;
     let alive = true;
     api
       .order(orderId)

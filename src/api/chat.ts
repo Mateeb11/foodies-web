@@ -2,7 +2,7 @@
 import { agentFetch, ensureOk } from "./client";
 import type { ChatEvent, ChatRequest } from "./types";
 
-export interface SSEMessage {
+interface SSEMessage {
   event: string;
   data: string;
 }

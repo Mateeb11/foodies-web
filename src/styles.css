@@ -26,7 +26,10 @@
   --sidebar: 280px;
   color-scheme: light;
   accent-color: var(--primary);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ar: "IBM Plex Sans Arabic", var(--font);
+  --flip: 1; /* -1 in right-to-left subtrees: mirrors translateX/scaleX without per-element RTL rules */
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.5;
   color: var(--text);
@@ -57,8 +60,18 @@
   --backdrop: rgb(0 0 0 / 55%);
 }
 
-html[lang="ar"] {
-  font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+/* The nearest lang/dir decides, so the English-only admin subtree needs no undo rule. */
+[lang="ar"] {
+  font-family: var(--font-ar);
+}
+[lang="en"] {
+  font-family: var(--font);
+}
+[dir="rtl"] {
+  --flip: -1;
+}
+[dir="ltr"] {
+  --flip: 1;
 }
 
 * {
@@ -122,6 +135,11 @@ pre {
 }
 .spacer {
   flex: 1;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .row {
   display: flex;
@@ -262,11 +280,13 @@ pre {
   color: var(--muted);
   text-transform: capitalize;
 }
-.chip--green {
+.chip--green,
+.status--served {
   background: var(--green-soft);
   color: var(--green);
 }
-.chip--warn {
+.chip--warn,
+.status--draft {
   background: var(--warn-soft);
   color: var(--warn);
 }
@@ -467,7 +487,7 @@ pre {
 }
 .conv {
   display: grid;
-  padding: 0.5rem 2rem 0.5rem 0.6rem;
+  padding-block: 0.5rem;
   padding-inline: 0.6rem 2rem;
   border-radius: 10px;
   color: var(--text);
@@ -480,9 +500,6 @@ pre {
   background: var(--primary-soft);
 }
 .conv__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 0.9rem;
 }
 .conv__time {
@@ -621,7 +638,7 @@ pre {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  padding-block: 0.4rem;
   padding-inline: 1rem 0.4rem;
   box-shadow: var(--shadow);
 }
@@ -641,8 +658,8 @@ pre {
   height: 40px;
   padding: 0;
 }
-html[dir="rtl"] .composer__send {
-  transform: scaleX(-1);
+.composer__send {
+  transform: scaleX(var(--flip));
 }
 
 /* ---------- memory drawer */
@@ -800,18 +817,10 @@ html[dir="rtl"] .composer__send {
   background: var(--surface-2);
   white-space: nowrap;
 }
-.status--draft {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
 .status--confirmed,
 .status--preparing {
   background: var(--primary-soft);
   color: var(--primary);
-}
-.status--served {
-  background: var(--green-soft);
-  color: var(--green);
 }
 .status--cancelled {
   color: var(--muted);
@@ -884,13 +893,6 @@ button.star {
   overflow: hidden;
   border: 1px solid var(--border);
   z-index: 0;
-}
-.picker__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.25rem;
 }
 .picker__row {
   display: flex;
@@ -1040,14 +1042,6 @@ button.star {
 .row--inactive td {
   color: var(--muted);
 }
-.status-active {
-  background: var(--green-soft);
-  color: var(--green);
-}
-.status-superseded {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -1078,11 +1072,6 @@ button.star {
 }
 .feedback-list p {
   margin: 0.4rem 0 0;
-}
-.excerpt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .summary header h2 {
   margin: 0;
@@ -1146,14 +1135,10 @@ button.star {
     inset-inline-start: 0;
     width: min(var(--sidebar), 85vw);
     z-index: 30;
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% * var(--flip)));
     transition: transform 0.2s;
   }
-  html[dir="rtl"] .sidebar {
-    transform: translateX(100%);
-  }
-  .sidebar--open,
-  html[dir="rtl"] .sidebar--open {
+  .sidebar--open {
     transform: none;
   }
   .topbar__menu {
@@ -1165,11 +1150,6 @@ button.star {
   .login__card {
     padding: 1.25rem;
   }
-}
-
-/* The admin subtree is English even when the page language is Arabic. */
-html[lang="ar"] [lang="en"] {
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* Admin overview: KPI tiles + bar lists (one hue per list: a single series, so no legend). */
@@ -1275,9 +1255,6 @@ html[lang="ar"] [lang="en"] {
 }
 .recent-list__user {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .recent-list__title:hover {
   text-decoration: underline;
@@ -1286,9 +1263,6 @@ html[lang="ar"] [lang="en"] {
   color: var(--text);
   text-align: left;
   text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .recent-list__meta {
   white-space: nowrap;

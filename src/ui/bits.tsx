@@ -1,4 +1,6 @@
 // Small shared UI pieces.
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { signOut } from "../auth/auth";
 import { useI18n } from "../i18n/i18n";
 import { useMe } from "../session";
@@ -56,5 +58,32 @@ export function Loading() {
 
 export function ErrorText({ error }: { error: unknown }) {
   if (!error) return null;
-  return <p className="error">{error instanceof Error ? error.message : String(error)}</p>;
+  return <p className="error">{errorMessage(error)}</p>;
+}
+
+export function errorMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+/** "83%", or "—" when there is nothing to divide. */
+export function pct(n: number | null | undefined): string {
+  return n == null ? "—" : `${Math.round(n)}%`;
+}
+
+/** KPI tile (admin); with `to` it links to the detail page. */
+export function Tile({ value, label, sub, to }: { value: ReactNode; label: string; sub?: string; to?: string }) {
+  const body = (
+    <>
+      <span className="stat__value">{value}</span>
+      <span className="stat__label">{label}</span>
+      {sub && <span className="stat__sub">{sub}</span>}
+    </>
+  );
+  return to ? (
+    <Link to={to} className="stat stat--link">
+      {body}
+    </Link>
+  ) : (
+    <div className="stat">{body}</div>
+  );
 }

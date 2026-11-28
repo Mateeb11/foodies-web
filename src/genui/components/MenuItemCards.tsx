@@ -3,10 +3,9 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { api } from "../../api/api";
 import type { MenuItemCard } from "../../api/types";
-import { allergenLabel, useI18n } from "../../i18n/i18n";
-import { useGenUI } from "../context";
+import { allergenLabel, localName, useI18n } from "../../i18n/i18n";
+import { UUID, useGenUI } from "../context";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Per-id cache shared by every card on the page; `null` = the API doesn't know this id.
 const cache = new Map<string, MenuItemCard | null>();
@@ -31,7 +30,7 @@ async function load(ids: string[]): Promise<void> {
 }
 
 /** Only complete UUIDs are fetched, so half-streamed ids never hit the API. */
-export function useMenuItems(ids: string[]): { items: Map<string, MenuItemCard | null>; loading: boolean } {
+function useMenuItems(ids: string[]): { items: Map<string, MenuItemCard | null>; loading: boolean } {
   const valid = [...new Set(ids.filter((id) => UUID.test(id)))];
   const key = valid.join(",");
   const [, setTick] = useState(0);
@@ -71,7 +70,7 @@ function MenuItemCardsView({ items }: { items: CardInput[] }) {
     <div className="cards">
       {shown.map(({ id, reason }) => {
         const item = data.get(id)!;
-        const name = locale === "ar" && item.name_ar ? item.name_ar : item.name;
+        const name = localName(locale, item);
         return (
           <article key={id} className="card dish">
             <header className="dish__head">
