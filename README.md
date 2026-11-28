@@ -19,6 +19,7 @@ read the access token, which is sent to the agent as `Authorization: Bearer …`
 |---|---|---|
 | `/login` | anyone | Email + password (no sign-up). |
 | `/`, `/c/:id` | signed-in customer (a platform admin is sent to `/admin`) | Chat: conversation sidebar (new, switch, delete), streaming replies with tool-progress chips, Markdown + GenUI rendering, 👍/👎 per reply (👎 asks for an optional comment), current-restaurant chip, **What I know about you** drawer (active preferences with remove, "based on your ratings"), English / العربية (Saudi dialect) toggle with full RTL. |
+| `/admin/overview` | platform admin | Landing page: KPI tiles (users, active 7d/30d, conversations, messages, orders served, revenue, average order value, average rating, helpful %), top restaurants / dishes / cuisines, what users want (allergies, diets, likes, dislikes, spice, budget), memory health, language split, recent conversations. Names link to profiles, titles to transcripts. |
 | `/admin/settings` | platform admin | Provider (OpenRouter uses the platform key; others take a write-only API key), model (from `/admin/models` in the order the API gives, with its friendly names, or any other id), reasoning effort, thinking, GenUI on/off, persona prompt. |
 | `/admin/conversations[/:id]` | platform admin | Conversation log and transcript, with tool calls and feedback per message. |
 | `/admin/feedback` | platform admin | Helpful %, totals, recent feedback linking to conversations. |

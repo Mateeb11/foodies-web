@@ -184,6 +184,78 @@ export interface FeedbackStats {
   recent: FeedbackWithContext[];
 }
 
+export interface UserRef {
+  id: string;
+  display_name: string;
+}
+
+/** One bar in an overview list: how many users share it, and who. */
+export interface CountItem {
+  label: string;
+  count: number;
+  users: UserRef[];
+}
+
+export interface RankedItem {
+  id: string;
+  name: string;
+  subtitle: string | null;
+  orders: number;
+  ratings: number;
+  avg_rating: number | null;
+}
+
+export interface CuisineAffinity {
+  cuisine: string;
+  users: number;
+  score: number;
+  user_refs: UserRef[];
+}
+
+export interface RecentConversation {
+  id: string;
+  user_id: string;
+  display_name: string;
+  email: string;
+  title: string;
+  language: "en" | "ar";
+  message_count: number;
+  updated_at: string;
+}
+
+/** GET /admin/overview — platform-wide numbers (the viewing admin is not counted as a user). */
+export interface AdminOverview {
+  generated_at: string;
+  users_total: number;
+  users_active_7d: number;
+  users_active_30d: number;
+  conversations: number;
+  user_messages: number;
+  orders_served: number;
+  revenue: number | string;
+  avg_order_value: number | string | null;
+  ratings: number;
+  avg_rating: number | null;
+  feedback_total: number;
+  feedback_helpful_pct: number | null;
+  top_restaurants: RankedItem[];
+  top_dishes: RankedItem[];
+  top_cuisines: CuisineAffinity[];
+  allergies: CountItem[];
+  diets: CountItem[];
+  likes: CountItem[];
+  dislikes: CountItem[];
+  spice: CountItem[];
+  budget: CountItem[];
+  preferences_total: number;
+  preferences_active: number;
+  preferences_superseded: number;
+  preferences_retracted: number;
+  preferences_per_user: number | null;
+  languages: CountItem[];
+  recent: RecentConversation[];
+}
+
 export interface AgentSettings {
   provider: Provider;
   model: string;

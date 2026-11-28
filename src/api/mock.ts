@@ -1,6 +1,7 @@
 // In-browser stand-in for the agent API (VITE_USE_MOCKS=true), following 03-agent-api.md, so the UI is
 // fully clickable without a backend. Data lives in memory and resets on reload. The chat is scripted.
 import type {
+  AdminOverview,
   AdminSettings,
   AdminUserDetail,
   ConversationOverview,
@@ -302,6 +303,38 @@ export async function mockFetch(method: string, path: string, body: unknown, tok
   if (method === "GET" && (m = p.match(/^\/admin\/conversations\/([^/]+)$/))) {
     const c = conversations.find((x) => x.id === m![1]);
     return c ? json({ conversation: overview(c), messages: c.messages }) : err(404, "not_found", "Conversation not found");
+  }
+  if (method === "GET" && p === "/admin/overview") {
+    const diners = users.filter((u) => !u.admin);
+    const ref = (id: string) => ({ id, display_name: users.find((u) => u.id === id)?.display_name ?? id });
+    const active = preferences.filter((x) => diners.some((u) => u.id === x.user_id) && x.status === "active");
+    const count = (kind: string) => {
+      const by = new Map<string, Set<string>>();
+      active.filter((x) => x.kind === kind).forEach((x) => by.set(x.subject, (by.get(x.subject) ?? new Set()).add(x.user_id)));
+      return [...by].map(([label, ids]) => ({ label, count: ids.size, users: [...ids].map(ref) }));
+    };
+    const served = orders.filter((o) => deriveStatus(o).status === "served");
+    const revenue = served.reduce((n, o) => n + Number(o.total), 0);
+    const fb = conversations.flatMap((c) => c.messages.filter((x) => x.feedback));
+    const helpful = fb.filter((x) => x.feedback!.helpful).length;
+    const lang = (t: string) => (/[\u0600-\u06FF]/.test(t) ? "ar" : "en") as "en" | "ar";
+    const ov: AdminOverview = {
+      generated_at: new Date().toISOString(), users_total: diners.length,
+      users_active_7d: new Set(conversations.map((c) => c.user_id)).size, users_active_30d: new Set(conversations.map((c) => c.user_id)).size,
+      conversations: conversations.length, user_messages: conversations.flatMap((c) => c.messages.filter((x) => x.role === "user")).length,
+      orders_served: served.length, revenue, avg_order_value: served.length ? revenue / served.length : null,
+      ratings: 0, avg_rating: null, feedback_total: fb.length, feedback_helpful_pct: fb.length ? Math.round((1000 * helpful) / fb.length) / 10 : null,
+      top_restaurants: [], top_dishes: [],
+      top_cuisines: [{ cuisine: "indian", users: 1, score: 1.8, user_refs: [ref(LAYLA)] }],
+      allergies: count("allergy"), diets: count("diet"), likes: count("like"), dislikes: count("dislike"), spice: [], budget: [],
+      preferences_total: preferences.length, preferences_active: active.length,
+      preferences_superseded: preferences.filter((x) => x.status === "superseded").length,
+      preferences_retracted: preferences.filter((x) => x.status === "retracted").length,
+      preferences_per_user: null,
+      languages: (["en", "ar"] as const).map((code) => ({ label: code, count: conversations.filter((c) => lang(c.title) === code).length, users: [] })),
+      recent: conversations.slice(0, 10).map((c) => ({ id: c.id, user_id: c.user_id, display_name: ref(c.user_id).display_name, email: c.email, title: c.title, language: lang(c.title), message_count: c.messages.length, updated_at: c.updated_at })),
+    };
+    return json(ov);
   }
   if (method === "GET" && p === "/admin/feedback/stats") {
     const all = conversations.flatMap((c) => c.messages.filter((x) => x.feedback).map((x) => ({ c, x })));

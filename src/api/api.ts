@@ -2,6 +2,7 @@
 import { request } from "./client";
 import { normalizeModels } from "./models";
 import type {
+  AdminOverview,
   AdminSettings,
   AdminUserDetail,
   AgentSettings,
@@ -59,6 +60,7 @@ export const api = {
       request<ConversationOverview[]>("GET", `/admin/conversations?limit=100${userId ? `&user_id=${q(userId)}` : ""}`),
     conversation: (id: string) =>
       request<{ conversation: ConversationOverview; messages: Message[] }>("GET", `/admin/conversations/${q(id)}`),
+    overview: () => request<AdminOverview>("GET", "/admin/overview"),
     feedbackStats: () => request<FeedbackStats>("GET", "/admin/feedback/stats"),
     users: () => request<UserOverview[]>("GET", "/admin/users"),
     user: (id: string) => request<AdminUserDetail>("GET", `/admin/users/${q(id)}`),

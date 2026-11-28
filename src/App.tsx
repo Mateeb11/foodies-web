@@ -3,6 +3,7 @@ import { AdminLayout } from "./admin/AdminLayout";
 import { ConversationDetailPage } from "./admin/ConversationDetailPage";
 import { ConversationsPage } from "./admin/ConversationsPage";
 import { FeedbackPage } from "./admin/FeedbackPage";
+import { OverviewPage } from "./admin/OverviewPage";
 import { SettingsPage } from "./admin/SettingsPage";
 import { UserDetailPage } from "./admin/UserDetailPage";
 import { UsersPage } from "./admin/UsersPage";
@@ -47,7 +48,8 @@ export function App() {
                 </RequireAdmin>
               }
             >
-              <Route index element={<Navigate to="settings" replace />} />
+              <Route index element={<Navigate to="overview" replace />} />
+              <Route path="overview" element={<OverviewPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="conversations" element={<ConversationsPage />} />
               <Route path="conversations/:id" element={<ConversationDetailPage />} />

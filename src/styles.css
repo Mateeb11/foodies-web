@@ -1166,3 +1166,120 @@ button.star {
 html[lang="ar"] [lang="en"] {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+/* Admin overview: KPI tiles + bar lists (one hue per list: a single series, so no legend). */
+.stat__sub {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-block-start: 0.15rem;
+}
+.stat--link {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.stat--link:hover {
+  border-color: var(--primary);
+}
+.overview h2 {
+  margin: 0.75rem 0 0;
+}
+.overview__lead {
+  margin: -0.5rem 0 0;
+}
+.overview__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0.75rem;
+}
+.overview__panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.overview__panel > p {
+  margin: 0 0 0.6rem;
+}
+.bars {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.bars__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label value" "track track" "users users";
+  column-gap: 0.5rem;
+  row-gap: 0.2rem;
+  font-size: 0.9rem;
+}
+.bars__label {
+  grid-area: label;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bars__value {
+  grid-area: value;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bars__value .muted {
+  font-weight: 400;
+}
+.bars__track {
+  grid-area: track;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.bars__fill {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 4px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+.bars__row:hover .bars__fill {
+  background: var(--primary-hover);
+}
+.bars__users {
+  grid-area: users;
+  color: var(--muted);
+}
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 1.25rem;
+}
+.recent-list li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--border);
+}
+.recent-list li:last-child {
+  border-block-end: 0;
+}
+.recent-list__user {
+  font-weight: 600;
+}
+.recent-list__title {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-list__meta {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .recent-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}

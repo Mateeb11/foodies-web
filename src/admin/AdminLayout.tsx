@@ -3,6 +3,7 @@ import { EnglishOnly } from "../i18n/i18n";
 import { HeaderActions, Logo } from "../ui/bits";
 
 const TABS = [
+  ["overview", "Overview"],
   ["settings", "Settings"],
   ["conversations", "Conversations"],
   ["feedback", "Feedback"],
