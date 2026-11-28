@@ -48,7 +48,7 @@ export function FeedbackPage() {
               </Link>
             </div>
             {f.comment && <p>“{f.comment}”</p>}
-            <p className="muted small excerpt">{f.message_excerpt}</p>
+            <p className="muted small excerpt">{f.message_excerpt.replace(/[*_`#]/g, "")}</p>
           </li>
         ))}
       </ul>
