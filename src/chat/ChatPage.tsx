@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/api";
 import { streamChat } from "../api/chat";
+import { ApiError } from "../api/client";
 import type { ConversationOverview, Message } from "../api/types";
 import { GenUIContext } from "../genui/context";
 import { useI18n } from "../i18n/i18n";
@@ -125,6 +126,12 @@ export function ChatPage() {
           }
         }
       } catch (e) {
+        if (e instanceof ApiError && e.code === "admin_cannot_chat") {
+          // Admins manage the platform; chat is for diners. Explain, then send them to the console.
+          update((m) => ({ ...m, error: t("chat.adminCannotChat") }));
+          setTimeout(() => navigate("/admin", { replace: true }), 2500);
+          return;
+        }
         update((m) => ({ ...m, error: e instanceof Error ? e.message : t("chat.error") }));
       } finally {
         update((m) => ({ ...m, streaming: false }));

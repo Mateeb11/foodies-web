@@ -25,6 +25,14 @@ export function translate(locale: Locale, key: MessageKey, vars?: Record<string,
   return text;
 }
 
+/** Human label for an allergen id (e.g. `tree_nut` → "Tree nuts" / "مكسرات"); unknown ids are prettified. */
+export function allergenLabel(locale: Locale, id: string): string {
+  const key = `allergen.${id}`;
+  if (key in en) return translate(locale, key as MessageKey);
+  const words = id.replace(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Accepts a number or a numeric string (pydantic serialises Decimal as a string unless told otherwise). */
 export function formatMoney(locale: Locale, amount: number | string): string {
   return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", { style: "currency", currency: "SAR" }).format(Number(amount));

@@ -2,6 +2,7 @@ import { Renderer } from "@openuidev/react-lang";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MenuItemCard, Order } from "../api/types";
+import { allergenLabel } from "../i18n/i18n";
 
 const ITEM: MenuItemCard = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -60,6 +61,7 @@ cards = MenuItemCards([{id: "${ITEM.id}", reason: "You rated it 5★"}, {id: "99
     expect(screen.getByText(/SAR\s*48\.00/)).toBeTruthy();
     expect(screen.getByText("You rated it 5★")).toBeTruthy();
     expect(screen.queryByText("Invented")).toBeNull();
+    expect(screen.getByText("Dairy")).toBeTruthy(); // allergen id `dairy` shown as a label
   });
 
   it("OrderCard shows lines and total, and Confirm calls the confirm endpoint", async () => {
@@ -83,5 +85,14 @@ cards = MenuItemCards([{id: "${ITEM.id}", reason: "You rated it 5★"}, {id: "99
     render(<Renderer response={`root = Reply([q])\nq = QuickReplies(["Something vegetarian", "Show desserts"])`} library={library} onAction={onAction} />);
     await act(async () => screen.getByText("Show desserts").click());
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ type: "continue_conversation", humanFriendlyMessage: "Show desserts" }));
+  });
+});
+
+describe("allergenLabel", () => {
+  it("maps allergen ids to English and Saudi Arabic labels, and prettifies unknown ids", () => {
+    expect(allergenLabel("en", "tree_nut")).toBe("Tree nuts");
+    expect(allergenLabel("ar", "tree_nut")).toBe("مكسرات");
+    expect(allergenLabel("ar", "gluten")).toBe("قلوتين");
+    expect(allergenLabel("en", "lupin_seed")).toBe("Lupin seed");
   });
 });

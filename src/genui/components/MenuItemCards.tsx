@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { api } from "../../api/api";
 import type { MenuItemCard } from "../../api/types";
-import { useI18n } from "../../i18n/i18n";
+import { allergenLabel, useI18n } from "../../i18n/i18n";
 import { useGenUI } from "../context";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,7 +92,7 @@ function MenuItemCardsView({ items }: { items: CardInput[] }) {
               ) : null}
               {item.allergens.map((a) => (
                 <span key={a} className="chip chip--warn">
-                  {a}
+                  {allergenLabel(locale, a)}
                 </span>
               ))}
             </div>
