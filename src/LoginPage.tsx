@@ -42,7 +42,7 @@ export function LoginPage() {
         <h1 className="login__title">{t("login.title")}</h1>
         <label className="field">
           <span>{t("login.email")}</span>
-          <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="input" type="email" dir="ltr" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="field">
           <span>{t("login.password")}</span>

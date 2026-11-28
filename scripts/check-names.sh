@@ -9,7 +9,8 @@ pattern="f""oodics|m""obily|\bs""ari"
 if grep -rIinE "$pattern" . \
     --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.venv \
     --exclude-dir=dist --exclude-dir=build --exclude-dir=.temp --exclude-dir=.branches \
-    --exclude-dir=__pycache__ --exclude-dir=.pytest_cache --exclude-dir=.ruff_cache; then
+    --exclude-dir=__pycache__ --exclude-dir=.pytest_cache --exclude-dir=.ruff_cache \
+    --exclude-dir=skills; then  # .claude/skills/: gitignored third-party skills, never committed
   echo "check-names: forbidden name found (see matches above)" >&2
   exit 1
 fi

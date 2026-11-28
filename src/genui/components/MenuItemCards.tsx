@@ -95,8 +95,16 @@ function MenuItemCardsView({ items }: { items: CardInput[] }) {
                 </span>
               ))}
             </div>
-            {item.description && <p className="dish__desc">{item.description}</p>}
-            {reason && <p className="dish__reason">{reason}</p>}
+            {item.description && (
+              <p className="dish__desc" dir="auto">
+                {item.description}
+              </p>
+            )}
+            {reason && (
+              <p className="dish__reason" dir="auto">
+                {reason}
+              </p>
+            )}
             {!readOnly && (
               <button
                 type="button"

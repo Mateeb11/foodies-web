@@ -120,6 +120,7 @@ export const en = {
   "picker.choose": "Choose",
 
   "common.loading": "Loading…",
+  "common.wakingTitle": "Warming up the kitchen…",
   "common.waking": "Waking up the assistant service — the first request can take up to a minute.",
 };
 

@@ -123,5 +123,6 @@ export const ar: Record<MessageKey, string> = {
   "picker.choose": "اختر",
 
   "common.loading": "لحظة…",
+  "common.wakingTitle": "لحظة، نجهّز لك المطبخ…",
   "common.waking": "المساعد يصحى، أول طلب ممكن ياخذ لين دقيقة.",
 };

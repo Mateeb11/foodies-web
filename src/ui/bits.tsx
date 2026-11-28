@@ -5,6 +5,7 @@ import { signOut } from "../auth/auth";
 import { useI18n } from "../i18n/i18n";
 import { useMe } from "../session";
 import { useTheme } from "../theme";
+import { Icon } from "./icons";
 
 export function Logo({ large = false }: { large?: boolean }) {
   const { t } = useI18n();
@@ -19,8 +20,18 @@ export function Logo({ large = false }: { large?: boolean }) {
 export function LanguageToggle() {
   const { t, locale, setLocale } = useI18n();
   return (
-    <button type="button" className="btn btn--ghost btn--sm" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>
-      {t("nav.language")}
+    <button
+      type="button"
+      className="btn btn--ghost btn--sm"
+      lang={locale === "ar" ? "en" : "ar"}
+      aria-label={t("nav.language")}
+      onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+    >
+      <Icon name="languages" />
+      <span className="hide-sm">{t("nav.language")}</span>
+      <span className="show-sm" aria-hidden="true">
+        {locale === "ar" ? "EN" : "ع"}
+      </span>
     </button>
   );
 }
@@ -30,8 +41,8 @@ export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const label = theme === "dark" ? t("nav.themeLight") : t("nav.themeDark");
   return (
-    <button type="button" className="btn btn--ghost btn--sm" onClick={toggle} aria-label={label} title={label}>
-      {theme === "dark" ? "☀️" : "🌙"}
+    <button type="button" className="btn btn--ghost btn--icon" onClick={toggle} aria-label={label} title={label}>
+      <Icon name={theme === "dark" ? "sun" : "moon"} />
     </button>
   );
 }
@@ -44,8 +55,9 @@ export function HeaderActions({ place }: { place: "chat" | "admin" }) {
     <>
       <ThemeToggle />
       {place === "chat" && <LanguageToggle />}
-      <button type="button" className="btn btn--ghost btn--sm" onClick={() => signOut()} title={me.email}>
-        {t("nav.signOut")}
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => signOut()} title={me.email} aria-label={t("nav.signOut")}>
+        <Icon name="logOut" />
+        <span className="hide-sm">{t("nav.signOut")}</span>
       </button>
     </>
   );

@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import type { ConversationOverview } from "../api/types";
 import { formatRelative, useI18n } from "../i18n/i18n";
+import { Icon } from "../ui/icons";
 
 export function ConversationList({
   conversations,
@@ -23,7 +24,7 @@ export function ConversationList({
           onNavigate();
         }}
       >
-        ＋ {t("nav.newChat")}
+        <Icon name="plus" /> {t("nav.newChat")}
       </button>
       <div className="convs__label">{t("nav.conversations")}</div>
       {conversations && !conversations.length && <p className="muted small">{t("nav.noConversations")}</p>}
@@ -31,7 +32,7 @@ export function ConversationList({
         {conversations?.map((c) => (
           <li key={c.id}>
             <NavLink to={`/c/${c.id}`} className={({ isActive }) => (isActive ? "conv conv--active" : "conv")} onClick={onNavigate}>
-              <span className="conv__title truncate">{c.title || "…"}</span>
+              <span className="conv__title truncate" dir="auto">{c.title || "…"}</span>
               <span className="conv__time">{formatRelative(locale, c.updated_at)}</span>
             </NavLink>
             <button
@@ -41,7 +42,7 @@ export function ConversationList({
               title={t("nav.delete")}
               onClick={() => confirm(t("nav.deleteConfirm")) && onDelete(c.id)}
             >
-              ✕
+              <Icon name="trash" size={16} />
             </button>
           </li>
         ))}

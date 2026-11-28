@@ -5,6 +5,7 @@ import { ApiError } from "./api/client";
 import type { Me } from "./api/types";
 import { signOut, useSession } from "./auth/auth";
 import { useAdoptProfileLocale, useI18n } from "./i18n/i18n";
+import { Logo } from "./ui/bits";
 
 const MeContext = createContext<Me | null>(null);
 
@@ -15,7 +16,12 @@ export function useMe(): Me {
 }
 
 function Splash({ children }: { children: ReactNode }) {
-  return <div className="splash">{children}</div>;
+  return (
+    <div className="splash" aria-live="polite">
+      <Logo large />
+      {children}
+    </div>
+  );
 }
 
 /** Signed-in gate: loads GET /me once and provides it to the app. */
@@ -53,12 +59,12 @@ export function RequireAuth() {
 
   useAdoptProfileLocale(me?.locale);
 
-  if (!ready) return <Splash>{t("common.loading")}</Splash>;
+  if (!ready) return <Splash><div className="spinner" role="status" aria-label={t("common.loading")} /></Splash>;
   if (!signedIn) return <Navigate to="/login" replace />;
   if (error) {
     return (
       <Splash>
-        <p className="error">{error}</p>
+        <p className="error splash__error">{error}</p>
         <div className="row">
           <button className="btn btn--primary" onClick={load}>
             {t("chat.retry")}
@@ -73,8 +79,13 @@ export function RequireAuth() {
   if (!me) {
     return (
       <Splash>
-        <div className="spinner" />
-        {slow && <p className="muted small">{t("common.waking")}</p>}
+        <div className="spinner" role="status" aria-label={t("common.loading")} />
+        {slow && (
+          <div className="splash__note">
+            <p className="splash__title">{t("common.wakingTitle")}</p>
+            <p className="muted small">{t("common.waking")}</p>
+          </div>
+        )}
       </Splash>
     );
   }

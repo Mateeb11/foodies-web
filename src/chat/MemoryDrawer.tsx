@@ -4,6 +4,7 @@ import type { Preference } from "../api/types";
 import type { MessageKey } from "../i18n/en";
 import { useI18n } from "../i18n/i18n";
 import { ErrorText, Loading } from "../ui/bits";
+import { Icon } from "../ui/icons";
 import { useLoad } from "../ui/useLoad";
 
 const KINDS = ["allergy", "diet", "like", "dislike", "spice", "budget", "cuisine"] as const;
@@ -62,8 +63,8 @@ export function MemoryDrawer({ onClose }: { onClose: () => void }) {
       <aside className="drawer" role="dialog" aria-label={t("memory.title")} onClick={(e) => e.stopPropagation()}>
         <header className="drawer__head">
           <h2>{t("memory.title")}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t("memory.close")}>
-            ✕
+          <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label={t("memory.close")}>
+            <Icon name="x" />
           </button>
         </header>
         {loading && !data && <Loading />}

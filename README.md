@@ -98,7 +98,7 @@ Customers cannot open `/admin`.
 ## Theme
 
 Light and dark themes are CSS variables (`src/styles.css`: `:root` and `:root[data-theme="dark"]`). The default
-follows the OS (`prefers-color-scheme`); the ☀️/🌙 button in the header (and on the login page) switches it and
+follows the OS (`prefers-color-scheme`); the sun/moon button in the header (and on the login page) switches it and
 remembers the choice in `localStorage` (`foodies.theme`). A small script in `index.html` applies it before the first
 paint, `src/theme.ts` keeps it in sync. Leaflet's controls are mapped onto the same tokens.
 

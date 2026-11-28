@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api/api";
 import type { Feedback } from "../api/types";
 import { useI18n } from "../i18n/i18n";
+import { Icon } from "../ui/icons";
 
 export function FeedbackButtons({ messageId, initial }: { messageId: string; initial: Feedback | null }) {
   const { t } = useI18n();
@@ -27,24 +28,26 @@ export function FeedbackButtons({ messageId, initial }: { messageId: string; ini
         className={helpful === true ? "icon-btn icon-btn--on" : "icon-btn"}
         aria-pressed={helpful === true}
         title={t("feedback.helpful")}
+        aria-label={t("feedback.helpful")}
         onClick={() => {
           setCommenting(false);
           rate(true);
         }}
       >
-        👍
+        <Icon name="thumbsUp" size={16} />
       </button>
       <button
         type="button"
         className={helpful === false ? "icon-btn icon-btn--on" : "icon-btn"}
         aria-pressed={helpful === false}
         title={t("feedback.notHelpful")}
+        aria-label={t("feedback.notHelpful")}
         onClick={() => {
           rate(false);
           setCommenting(true);
         }}
       >
-        👎
+        <Icon name="thumbsDown" size={16} />
       </button>
       {commenting && !sent && (
         <form

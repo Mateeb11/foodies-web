@@ -7,6 +7,7 @@ import type { ConversationOverview, Message } from "../api/types";
 import { GenUIContext } from "../genui/context";
 import { localName, useI18n } from "../i18n/i18n";
 import { HeaderActions, Logo } from "../ui/bits";
+import { Icon } from "../ui/icons";
 import type { SendExtras } from "./AssistantMessage";
 import { Composer } from "./Composer";
 import { ConversationList } from "./ConversationList";
@@ -165,6 +166,9 @@ export function ChatPage() {
       <aside className={sidebarOpen ? "sidebar sidebar--open" : "sidebar"}>
         <div className="sidebar__brand">
           <Logo />
+          <button type="button" className="btn btn--ghost btn--icon sidebar__close" aria-label={t("memory.close")} onClick={() => setSidebarOpen(false)}>
+            <Icon name="x" />
+          </button>
         </div>
         <ConversationList conversations={conversations} onDelete={remove} onNavigate={() => setSidebarOpen(false)} />
       </aside>
@@ -172,17 +176,19 @@ export function ChatPage() {
 
       <main className="chat">
         <header className="topbar">
-          <button type="button" className="icon-btn topbar__menu" aria-label={t("nav.menu")} onClick={() => setSidebarOpen(true)}>
-            ☰
+          <button type="button" className="btn btn--ghost btn--icon topbar__menu" aria-label={t("nav.menu")} onClick={() => setSidebarOpen(true)}>
+            <Icon name="menu" />
           </button>
           {restaurantName && (
-            <span className="chip chip--restaurant">
-              📍 {t("chat.at")} {restaurantName}
+            <span className="chip chip--restaurant truncate" title={`${t("chat.at")} ${restaurantName}`}>
+              <Icon name="pin" size={14} />
+              <span className="hide-sm">{t("chat.at")}</span> {restaurantName}
             </span>
           )}
           <span className="spacer" />
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMemoryOpen(true)}>
-            🧠 {t("nav.memory")}
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMemoryOpen(true)} aria-label={t("nav.memory")}>
+            <Icon name="sparkles" />
+            <span className="hide-sm">{t("nav.memory")}</span>
           </button>
           <HeaderActions place="chat" />
         </header>
@@ -193,7 +199,9 @@ export function ChatPage() {
             {loadError && <p className="error center">{loadError}</p>}
             {!conversationId && !messages.length && (
               <div className="empty">
-                <div className="empty__icon">🍽️</div>
+                <div className="empty__icon" aria-hidden="true">
+                  🍽️
+                </div>
                 <h1>{t("chat.empty.title")}</h1>
                 <p className="muted">{t("chat.empty.body")}</p>
                 <div className="quick-replies quick-replies--center">

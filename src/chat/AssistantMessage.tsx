@@ -44,7 +44,7 @@ export function AssistantMessage({
   return (
     <div className="assistant">
       {markdown && (
-        <div className="markdown">
+        <div className="markdown" dir="auto">
           <Markdown components={MARKDOWN_COMPONENTS}>
             {markdown}
           </Markdown>
