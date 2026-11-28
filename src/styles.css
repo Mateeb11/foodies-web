@@ -283,6 +283,11 @@ pre {
   border-color: var(--primary);
   color: var(--primary);
 }
+.chip--button.chip--active {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
 .chip--button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

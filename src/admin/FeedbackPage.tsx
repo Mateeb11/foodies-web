@@ -1,14 +1,26 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/api";
+import { excerptProse } from "../genui/split";
 import { formatRelative, useI18n } from "../i18n/i18n";
 import { ErrorText, Loading } from "../ui/bits";
 import { useLoad } from "../ui/useLoad";
 
+const PAGE = 20;
+type Filter = "all" | "up" | "down";
+
 export function FeedbackPage() {
   const { locale } = useI18n();
   const { data, error, loading } = useLoad(() => api.admin.feedbackStats(), []);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [shown, setShown] = useState(PAGE);
   if (loading && !data) return <Loading />;
   if (!data) return <ErrorText error={error} />;
+  const rows = data.recent.filter((f) => filter === "all" || f.helpful === (filter === "up"));
+  const pick = (next: Filter) => {
+    setFilter(next);
+    setShown(PAGE);
+  };
 
   return (
     <div className="page">
@@ -32,10 +44,18 @@ export function FeedbackPage() {
         </div>
       </div>
 
-      <h2>Recent</h2>
-      {!data.recent.length && <p className="muted">No feedback yet.</p>}
+      <div className="row">
+        <h2>All feedback</h2>
+        <span className="spacer" />
+        {(["all", "up", "down"] as const).map((k) => (
+          <button key={k} type="button" className={filter === k ? "chip chip--button chip--active" : "chip chip--button"} aria-pressed={filter === k} onClick={() => pick(k)}>
+            {k === "all" ? `All (${data.total})` : k === "up" ? `👍 ${data.helpful}` : `👎 ${data.not_helpful}`}
+          </button>
+        ))}
+      </div>
+      {!rows.length && <p className="muted">No feedback yet.</p>}
       <ul className="feedback-list">
-        {data.recent.map((f) => (
+        {rows.slice(0, shown).map((f) => (
           <li key={f.message_id} className="panel">
             <div className="row">
               <span>{f.helpful ? "👍" : "👎"}</span>
@@ -48,10 +68,15 @@ export function FeedbackPage() {
               </Link>
             </div>
             {f.comment && <p>“{f.comment}”</p>}
-            <p className="muted small excerpt">{f.message_excerpt.replace(/[*_`#]/g, "")}</p>
+            <p className="muted small excerpt">{excerptProse(f.message_excerpt)}</p>
           </li>
         ))}
       </ul>
+      {rows.length > shown && (
+        <button type="button" className="btn btn--ghost" onClick={() => setShown((n) => n + PAGE)}>
+          Load more ({rows.length - shown} left)
+        </button>
+      )}
     </div>
   );
 }

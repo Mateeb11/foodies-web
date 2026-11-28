@@ -22,3 +22,15 @@ export function split(content: string): { markdown: string; program: string | nu
   const markdown = [before.trimEnd(), after.trim()].filter(Boolean).join("\n\n");
   return { markdown, program: program || null };
 }
+
+/**
+ * Plain-text prose of a (possibly truncated) message excerpt for lists such as the admin Feedback page:
+ * the OpenUI program and any cut-off fence are dropped, Markdown marks removed. "[cards]" when the
+ * message was only components.
+ */
+export function excerptProse(excerpt: string): string {
+  const { markdown } = split(excerpt);
+  const fence = markdown.indexOf("```"); // a fence cut off by the excerpt length ("```openui-la…")
+  const prose = (fence >= 0 ? markdown.slice(0, fence) : markdown).replace(/[*_`#]/g, "").trim();
+  return prose || "[cards]";
+}
