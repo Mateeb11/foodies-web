@@ -1192,6 +1192,12 @@ html[lang="ar"] [lang="en"] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 0.75rem;
 }
+.overview__grid--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.overview .stat__value {
+  overflow-wrap: anywhere;
+}
 .overview__panel h3 {
   margin: 0;
   font-size: 1rem;
@@ -1256,7 +1262,7 @@ html[lang="ar"] [lang="en"] {
 }
 .recent-list li {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
   gap: 0.75rem;
   align-items: baseline;
   padding-block: 0.6rem;
@@ -1267,9 +1273,17 @@ html[lang="ar"] [lang="en"] {
 }
 .recent-list__user {
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-list__title:hover {
+  text-decoration: underline;
 }
 .recent-list__title {
   color: var(--text);
+  text-align: left;
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

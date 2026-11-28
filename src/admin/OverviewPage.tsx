@@ -22,12 +22,12 @@ export function OverviewPage() {
         <Tile to="/admin/users" value={o.users_total} label="users" sub={`${o.users_active_7d} active 7d · ${o.users_active_30d} active 30d`} />
         <Tile to="/admin/conversations" value={o.conversations} label="conversations" sub={`${o.user_messages} user messages`} />
         <Tile value={o.orders_served} label="orders served" sub={o.avg_order_value == null ? undefined : `avg ${formatMoney("en", o.avg_order_value)}`} />
-        <Tile value={formatMoney("en", o.revenue)} label="revenue" />
+        <Tile value={sar(o.revenue)} label="revenue" sub="from served orders" />
         <Tile value={o.avg_rating == null ? "—" : `★ ${o.avg_rating.toFixed(1)}`} label="avg item rating" sub={`${o.ratings} ratings`} />
         <Tile to="/admin/feedback" value={o.feedback_helpful_pct == null ? "—" : `${Math.round(o.feedback_helpful_pct)}%`} label="helpful feedback" sub={`${o.feedback_total} 👍/👎`} />
       </section>
 
-      <div className="overview__grid">
+      <div className="overview__grid overview__grid--two">
         <Panel title="Top restaurants" note="by orders served">
           <Ranked rows={o.top_restaurants} />
         </Panel>
@@ -91,7 +91,7 @@ export function OverviewPage() {
               {c.title || "Untitled"}
             </Link>
             <span className="muted small recent-list__meta">
-              <span className="badge">{c.language.toUpperCase()}</span> {c.message_count} msgs · {formatRelative("en", c.updated_at)}
+              <span className="badge">{c.language.toUpperCase()}</span> {c.message_count} {c.message_count === 1 ? "msg" : "msgs"} · {formatRelative("en", c.updated_at)}
             </span>
           </li>
         ))}
@@ -186,6 +186,11 @@ function Users({ users }: { users: UserRef[] }) {
       ))}
     </span>
   );
+}
+
+/** Whole riyals for a headline tile ("SAR 1,301"); exact amounts stay on the order pages. */
+function sar(amount: number | string) {
+  return new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR", maximumFractionDigits: 0 }).format(Number(amount));
 }
 
 function cap(s: string) {
