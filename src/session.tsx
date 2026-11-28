@@ -74,7 +74,7 @@ export function RequireAuth() {
     return (
       <Splash>
         <div className="spinner" />
-        {slow && <p className="muted small">Waking up the assistant service — the first request can take up to a minute.</p>}
+        {slow && <p className="muted small">{t("common.waking")}</p>}
       </Splash>
     );
   }
@@ -88,4 +88,10 @@ export function RequireAuth() {
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const me = useMe();
   return me.role === "admin" ? <>{children}</> : <Navigate to="/" replace />;
+}
+
+/** The chat is for customers only: a platform admin always lands on the admin console. */
+export function RequireCustomer({ children }: { children: ReactNode }) {
+  const me = useMe();
+  return me.role === "admin" ? <Navigate to="/admin" replace /> : <>{children}</>;
 }

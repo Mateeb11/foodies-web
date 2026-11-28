@@ -1,4 +1,5 @@
-/* Foodies — plain CSS with logical properties, so Arabic (RTL) mirrors without extra rules. */
+/* Foodies — plain CSS with logical properties, so Arabic (RTL) mirrors without extra rules.
+   Colours are tokens: light on :root, dark under [data-theme="dark"] (set by index.html / src/theme.ts). */
 
 :root {
   --bg: #fbf7f2;
@@ -7,20 +8,24 @@
   --border: #eadfd3;
   --text: #2b2118;
   --muted: #7a6a5c;
-  --primary: #e8590c;
-  --primary-hover: #cf4f0a;
-  --primary-soft: #fde9dc;
+  --primary: #c2410c;
+  --primary-hover: #a8380a;
+  --primary-soft: #feeee4;
   --on-primary: #ffffff;
-  --green: #2f855a;
+  --green: #276749;
   --green-soft: #e3f4ea;
-  --warn: #b7791f;
+  --warn: #975a16;
   --warn-soft: #fdf1dc;
   --danger: #c53030;
   --star: #f59f00;
   --shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 4px 16px rgb(60 40 20 / 6%);
+  --ai: #5b3fd1;
+  --ai-soft: #ece6ff;
+  --backdrop: rgb(0 0 0 / 35%);
   --radius: 14px;
   --sidebar: 280px;
-  color-scheme: light dark;
+  color-scheme: light;
+  accent-color: var(--primary);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.5;
@@ -28,25 +33,28 @@
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17120e;
-    --surface: #211a15;
-    --surface-2: #2b221b;
-    --border: #3a2f26;
-    --text: #f3ebe3;
-    --muted: #b3a394;
-    --primary: #ff7a33;
-    --primary-hover: #ff8f52;
-    --primary-soft: #3a2418;
-    --on-primary: #1a0f08;
-    --green: #68d391;
-    --green-soft: #1d3326;
-    --warn: #f6c35b;
-    --warn-soft: #3a2f17;
-    --danger: #fc8181;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
-  }
+/* Dark theme: index.html picks it before the first paint (saved choice, else the OS setting). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17120e;
+  --surface: #211a15;
+  --surface-2: #2b221b;
+  --border: #3a2f26;
+  --text: #f3ebe3;
+  --muted: #b3a394;
+  --primary: #ff7a33;
+  --primary-hover: #ff8f52;
+  --primary-soft: #3a2418;
+  --on-primary: #1a0f08;
+  --green: #68d391;
+  --green-soft: #1d3326;
+  --warn: #f6c35b;
+  --warn-soft: #3a2f17;
+  --danger: #fc8181;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+  --ai: #b9a8ff;
+  --ai-soft: #2c2550;
+  --backdrop: rgb(0 0 0 / 55%);
 }
 
 html[lang="ar"] {
@@ -230,7 +238,8 @@ pre {
   margin-block-end: 0.9rem;
   font-weight: 500;
 }
-.field > span:first-child {
+.field > span:first-child,
+.field > label:first-child {
   font-size: 0.9rem;
 }
 .check {
@@ -311,14 +320,8 @@ pre {
   letter-spacing: 0.03em;
 }
 .badge--ai {
-  background: #ece6ff;
-  color: #5b3fd1;
-}
-@media (prefers-color-scheme: dark) {
-  .badge--ai {
-    background: #2c2550;
-    color: #b9a8ff;
-  }
+  background: var(--ai-soft);
+  color: var(--ai);
 }
 
 /* ---------- spinner / typing */
@@ -402,6 +405,8 @@ pre {
     var(--bg);
 }
 .login__corner {
+  display: flex;
+  gap: 0.25rem;
   position: fixed;
   inset-block-start: 1rem;
   inset-inline-end: 1rem;
@@ -418,23 +423,6 @@ pre {
   margin-block: 1.25rem 1rem;
   font-size: 1.2rem;
 }
-.demo {
-  margin-block-start: 1.25rem;
-  border-block-start: 1px solid var(--border);
-  padding-block-start: 0.75rem;
-}
-.demo summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.demo ul {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-  display: grid;
-  gap: 0.25rem;
-}
-
 /* ---------- chat layout */
 .app {
   display: grid;
@@ -514,7 +502,7 @@ pre {
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 35%);
+  background: var(--backdrop);
   z-index: 20;
 }
 
@@ -923,6 +911,36 @@ button.star {
 }
 .leaflet-container {
   font: inherit;
+  background: var(--surface-2);
+}
+/* Leaflet ships light-only controls: map them onto the theme tokens (scoped to beat leaflet.css, loaded later). */
+.picker__map.leaflet-container .leaflet-bar {
+  border-color: var(--border);
+}
+.picker__map.leaflet-container .leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+  border-block-end-color: var(--border);
+}
+.picker__map.leaflet-container .leaflet-bar a:hover {
+  background: var(--surface-2);
+}
+.picker__map.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  color: var(--muted);
+}
+.picker__map.leaflet-container .leaflet-tooltip {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+.picker__map.leaflet-container .leaflet-tooltip-top::before {
+  border-top-color: var(--surface);
+}
+/* OSM tiles are light: dim them so the map does not glare in dark mode. */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.75) contrast(1.1) saturate(0.8);
 }
 
 /* ---------- admin */

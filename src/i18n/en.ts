@@ -7,9 +7,6 @@ export const en = {
   "login.password": "Password",
   "login.submit": "Sign in",
   "login.busy": "Signing in…",
-  "login.demo": "Demo accounts",
-  "login.demoHint": "All demo accounts share the password",
-  "login.use": "Use",
   "login.mock": "Mock mode: the agent API is simulated in the browser.",
 
   "nav.newChat": "New chat",
@@ -17,12 +14,12 @@ export const en = {
   "nav.noConversations": "No conversations yet.",
   "nav.delete": "Delete conversation",
   "nav.deleteConfirm": "Delete this conversation?",
-  "nav.admin": "Admin",
-  "nav.chat": "Chat",
   "nav.signOut": "Sign out",
   "nav.menu": "Menu",
   "nav.memory": "What I know about you",
   "nav.language": "العربية",
+  "nav.themeDark": "Switch to dark mode",
+  "nav.themeLight": "Switch to light mode",
 
   "chat.placeholder": "Ask for a recommendation, or tell me where you're eating…",
   "chat.send": "Send",
@@ -112,6 +109,7 @@ export const en = {
   "picker.choose": "Choose",
 
   "common.loading": "Loading…",
+  "common.waking": "Waking up the assistant service — the first request can take up to a minute.",
   "common.save": "Save",
   "common.saved": "Saved",
   "common.remove": "Remove",

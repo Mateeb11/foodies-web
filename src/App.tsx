@@ -12,7 +12,7 @@ import { getAccessToken } from "./auth/auth";
 import { ChatPage } from "./chat/ChatPage";
 import { I18nProvider } from "./i18n/i18n";
 import { LoginPage } from "./LoginPage";
-import { RequireAdmin, RequireAuth } from "./session";
+import { RequireAdmin, RequireAuth, RequireCustomer } from "./session";
 
 /** Persist the language choice to the profile when signed in (fire and forget). */
 function persistLocale(locale: Locale) {
@@ -29,7 +29,13 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>
             {/* One ChatPage instance for both paths, so a new chat keeps streaming when the URL becomes /c/:id. */}
-            <Route element={<ChatPage />}>
+            <Route
+              element={
+                <RequireCustomer>
+                  <ChatPage />
+                </RequireCustomer>
+              }
+            >
               <Route index element={null} />
               <Route path="c/:conversationId" element={null} />
             </Route>

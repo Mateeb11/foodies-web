@@ -1,5 +1,6 @@
 // One function per agent endpoint (contract 03-agent-api). Nothing else builds URLs.
 import { request } from "./client";
+import { normalizeModels } from "./models";
 import type {
   AdminSettings,
   AdminUserDetail,
@@ -53,7 +54,7 @@ export const api = {
       request<AgentSettings>("PUT", "/admin/settings", patch),
     setKey: (provider: Provider, api_key: string) => request<void>("PUT", `/admin/provider-keys/${provider}`, { api_key }),
     removeKey: (provider: Provider) => request<void>("DELETE", `/admin/provider-keys/${provider}`),
-    models: (provider: Provider) => request<{ id: string; name: string }[]>("GET", `/admin/models?provider=${provider}`),
+    models: (provider: Provider) => request<unknown>("GET", `/admin/models?provider=${provider}`).then(normalizeModels),
     conversations: (userId?: string) =>
       request<ConversationOverview[]>("GET", `/admin/conversations?limit=100${userId ? `&user_id=${q(userId)}` : ""}`),
     conversation: (id: string) =>

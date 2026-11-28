@@ -97,7 +97,7 @@ const conversations: MockConversation[] = [];
 const orders: Order[] = [];
 let settings: AdminSettings = {
   settings: {
-    provider: "openrouter", model: "google/gemini-3.8-flash", reasoning_effort: null, thinking_enabled: false,
+    provider: "openrouter", model: "google/gemini-3.5-flash-lite", reasoning_effort: null, thinking_enabled: false,
     thinking_budget: null, genui_enabled: true, persona_prompt: "You are Foodies, a warm and concise food-ordering assistant.", updated_at: now(),
   },
   keys: (["openrouter", "gemini", "openai", "anthropic"] as const).map((provider) => ({ provider, has_key: provider === "openrouter", updated_at: null })),
@@ -284,12 +284,16 @@ export async function mockFetch(method: string, path: string, body: unknown, tok
   if (method === "GET" && p === "/admin/models") {
     const provider = url.searchParams.get("provider");
     const list: Record<string, string[]> = {
-      openrouter: ["google/gemini-3.8-flash", "anthropic/claude-sonnet-4.5", "openai/gpt-5-mini"],
+      openrouter: ["google/gemini-3.5-flash-lite", "google/gemini-3.8-flash", "anthropic/claude-sonnet-4.5", "openai/gpt-5-mini"],
       gemini: ["gemini-3.8-flash"],
       openai: ["gpt-5-mini"],
       anthropic: ["claude-sonnet-4-5"],
     };
-    return json((list[provider ?? "openrouter"] ?? []).map((id) => ({ id, name: id })));
+    const labels: Record<string, string> = {
+      "google/gemini-3.5-flash-lite": "Gemini Flash-Lite (latest, default)",
+      "google/gemini-3.8-flash": "Gemini Flash (latest)",
+    };
+    return json((list[provider ?? "openrouter"] ?? []).map((id) => ({ id, name: labels[id] ?? id })));
   }
   if (method === "GET" && p === "/admin/conversations") {
     const userId = url.searchParams.get("user_id");

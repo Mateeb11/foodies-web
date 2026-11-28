@@ -1,8 +1,8 @@
 // Small shared UI pieces.
-import { Link } from "react-router-dom";
 import { signOut } from "../auth/auth";
 import { useI18n } from "../i18n/i18n";
 import { useMe } from "../session";
+import { useTheme } from "../theme";
 
 export function Logo({ large = false }: { large?: boolean }) {
   const { t } = useI18n();
@@ -23,22 +23,24 @@ export function LanguageToggle() {
   );
 }
 
-/** Header actions shared by chat and admin: admin/chat link, language, sign out. */
+export function ThemeToggle() {
+  const { t } = useI18n();
+  const { theme, toggle } = useTheme();
+  const label = theme === "dark" ? t("nav.themeLight") : t("nav.themeDark");
+  return (
+    <button type="button" className="btn btn--ghost btn--sm" onClick={toggle} aria-label={label} title={label}>
+      {theme === "dark" ? "☀️" : "🌙"}
+    </button>
+  );
+}
+
+/** Header actions shared by chat and admin: theme, language (chat only), sign out. Admins never see the chat. */
 export function HeaderActions({ place }: { place: "chat" | "admin" }) {
   const { t } = useI18n();
   const me = useMe();
   return (
     <>
-      {me.role === "admin" &&
-        (place === "chat" ? (
-          <Link className="btn btn--ghost btn--sm" to="/admin">
-            {t("nav.admin")}
-          </Link>
-        ) : (
-          <Link className="btn btn--ghost btn--sm" to="/">
-            {t("nav.chat")}
-          </Link>
-        ))}
+      <ThemeToggle />
       {place === "chat" && <LanguageToggle />}
       <button type="button" className="btn btn--ghost btn--sm" onClick={() => signOut()} title={me.email}>
         {t("nav.signOut")}

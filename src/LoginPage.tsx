@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { signIn, useSession } from "./auth/auth";
-import { config, DEMO_ACCOUNTS, DEMO_PASSWORD } from "./config";
+import { config } from "./config";
 import { useI18n } from "./i18n/i18n";
-import { LanguageToggle, Logo } from "./ui/bits";
+import { LanguageToggle, Logo, ThemeToggle } from "./ui/bits";
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -33,6 +33,7 @@ export function LoginPage() {
   return (
     <div className="login">
       <div className="login__corner">
+        <ThemeToggle />
         <LanguageToggle />
       </div>
       <form className="login__card" onSubmit={submit}>
@@ -59,29 +60,6 @@ export function LoginPage() {
           {busy ? t("login.busy") : t("login.submit")}
         </button>
 
-        <details className="demo">
-          <summary>{t("login.demo")}</summary>
-          <p className="muted small">
-            {t("login.demoHint")} <code>{DEMO_PASSWORD}</code>
-          </p>
-          <ul>
-            {DEMO_ACCOUNTS.map((a) => (
-              <li key={a.email}>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    setEmail(a.email);
-                    setPassword(DEMO_PASSWORD);
-                  }}
-                >
-                  {a.email}
-                </button>
-                <span className="muted small"> — {a.note}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
         {config.useMocks && <p className="muted small">{t("login.mock")}</p>}
       </form>
     </div>

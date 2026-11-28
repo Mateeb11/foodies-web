@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/api";
+import type { ModelOption } from "../api/models";
 import type { AgentSettings, Provider } from "../api/types";
 import { formatDate, useI18n } from "../i18n/i18n";
 import { ErrorText, Loading } from "../ui/bits";
@@ -14,11 +15,14 @@ const PROVIDERS: { id: Provider; label: string }[] = [
 
 type Draft = Omit<AgentSettings, "updated_at">;
 
+const CUSTOM = "__custom__";
+
 export function SettingsPage() {
   const { locale } = useI18n();
   const { data, error, loading, reload } = useLoad(() => api.admin.settings(), []);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [models, setModels] = useState<{ id: string; name: string }[]>([]);
+  const [models, setModels] = useState<ModelOption[]>([]);
+  const [customModel, setCustomModel] = useState(false);
   const [apiKey, setApiKey] = useState("");
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -39,6 +43,8 @@ export function SettingsPage() {
   if (loading && !data) return <Loading />;
   if (!data || !draft) return <ErrorText error={error} />;
 
+  // A model that is not in the list (or no list at all) is edited as free text.
+  const showCustom = customModel || !models.length || !models.some((m) => m.id === draft.model);
   const keyStatus = data.keys.find((k) => k.provider === draft.provider);
   const isPlatform = draft.provider === data.platform_key_provider;
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
@@ -73,7 +79,10 @@ export function SettingsPage() {
           <h2>Model</h2>
           <label className="field">
             <span>Provider</span>
-            <select className="input" value={draft.provider} onChange={(e) => set("provider", e.target.value as Provider)}>
+            <select className="input" value={draft.provider} onChange={(e) => {
+                setCustomModel(false);
+                set("provider", e.target.value as Provider);
+              }}>
               {PROVIDERS.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -122,17 +131,38 @@ export function SettingsPage() {
             </div>
           )}
 
-          <label className="field">
-            <span>Model</span>
-            <input className="input" list="model-suggestions" value={draft.model} onChange={(e) => set("model", e.target.value)} required />
-            <datalist id="model-suggestions">
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </datalist>
-          </label>
+          <div className="field">
+            <label htmlFor="model">Model</label>
+            {models.length > 0 && (
+              <select
+                id="model"
+                className="input"
+                value={showCustom ? CUSTOM : draft.model}
+                onChange={(e) => {
+                  const custom = e.target.value === CUSTOM;
+                  setCustomModel(custom);
+                  if (!custom) set("model", e.target.value);
+                }}
+              >
+                {models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label === m.id ? m.id : `${m.label} (${m.id})`}
+                  </option>
+                ))}
+                <option value={CUSTOM}>Other model id…</option>
+              </select>
+            )}
+            {showCustom && (
+              <input
+                id={models.length ? undefined : "model"}
+                className="input"
+                placeholder="provider/model-id"
+                value={draft.model}
+                onChange={(e) => set("model", e.target.value)}
+                required
+              />
+            )}
+          </div>
 
           <label className="field">
             <span>Reasoning effort</span>

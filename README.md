@@ -9,7 +9,7 @@ read the access token, which is sent to the agent as `Authorization: Bearer …`
 
 ## Live demo
 
-- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- App: **https://foodies-taste.vercel.app**. Demo credentials are provided separately with the submission.
 - Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
   request after a while takes up to about a minute; the app shows a "waking up" note and retries.
 
@@ -17,9 +17,9 @@ read the access token, which is sent to the agent as `Authorization: Bearer …`
 
 | Path | Who | What |
 |---|---|---|
-| `/login` | anyone | Email + password (no sign-up). A "Demo accounts" box lists the seeded users. |
-| `/`, `/c/:id` | signed in | Chat: conversation sidebar (new, switch, delete), streaming replies with tool-progress chips, Markdown + GenUI rendering, 👍/👎 per reply (👎 asks for an optional comment), current-restaurant chip, **What I know about you** drawer (active preferences with remove, "based on your ratings"), English / العربية toggle with full RTL. |
-| `/admin/settings` | platform admin | Provider (OpenRouter uses the platform key; others take a write-only API key), model, reasoning effort, thinking, GenUI on/off, persona prompt. |
+| `/login` | anyone | Email + password (no sign-up). |
+| `/`, `/c/:id` | signed-in customer (a platform admin is sent to `/admin`) | Chat: conversation sidebar (new, switch, delete), streaming replies with tool-progress chips, Markdown + GenUI rendering, 👍/👎 per reply (👎 asks for an optional comment), current-restaurant chip, **What I know about you** drawer (active preferences with remove, "based on your ratings"), English / العربية (Saudi dialect) toggle with full RTL. |
+| `/admin/settings` | platform admin | Provider (OpenRouter uses the platform key; others take a write-only API key), model (from `/admin/models` in the order the API gives, with its friendly names, or any other id), reasoning effort, thinking, GenUI on/off, persona prompt. |
 | `/admin/conversations[/:id]` | platform admin | Conversation log and transcript, with tool calls and feedback per message. |
 | `/admin/feedback` | platform admin | Helpful %, totals, recent feedback linking to conversations. |
 | `/admin/users[/:id]` | platform admin | Users → profile: preferences incl. superseded/retracted history ("replaced by"), learned affinities, orders and ratings, an **AI-generated** summary with date, model and Regenerate. |
@@ -63,10 +63,10 @@ npm run dev                    # http://localhost:5173
 ```
 
 No backend yet? Set `VITE_USE_MOCKS=true`: an in-browser mock of the agent API (`src/api/mock.ts`, scripted chat,
-in-memory data) makes every page clickable. Sign in with any demo account.
+in-memory data) makes every page clickable. Sign in with any seeded email from `src/api/mock.ts` and any password.
 
 ```sh
-npm test             # vitest: OpenUI parsing, split(), SSE parser, component rendering
+npm test             # vitest: OpenUI parsing, split(), SSE parser, component rendering, role routing, theme, model list
 npm run typecheck    # tsc -b
 npm run build        # typecheck + production build into dist/
 npm run genui:prompt # regenerate genui/prompt.txt from the component library
@@ -88,19 +88,18 @@ Import the repo as a Vite project (build `npm run build`, output `dist`), set th
 Vercel URL to the agent's `ALLOWED_ORIGINS`. Live: https://foodies-taste.vercel.app (Git-connected: pushes to
 `main` deploy to production).
 
-## Demo accounts
+## Accounts and roles
 
-All demo accounts share the password **`Foodies#2026`**.
+Demo credentials are provided separately with the submission (not in this repo). A **platform admin** only sees
+the admin console: `/` and `/c/:id` redirect to `/admin`, and there is no chat link or "New chat" for them.
+Customers cannot open `/admin`.
 
-| Email | Who |
-|---|---|
-| `admin@foodies.demo` | platform admin (sees `/admin`) |
-| `layla@foodies.demo` | spice lover, loves butter chicken |
-| `omar@foodies.demo` | vegetarian, peanut allergy, budget-minded |
-| `noura@foodies.demo` | gluten-free, loves salmon |
-| `faisal@foodies.demo` | burgers and grills |
-| `reem@foodies.demo` | sweet tooth |
-| `hana@foodies.demo`, `yousef@foodies.demo` | new users with no history |
+## Theme
+
+Light and dark themes are CSS variables (`src/styles.css`: `:root` and `:root[data-theme="dark"]`). The default
+follows the OS (`prefers-color-scheme`); the ☀️/🌙 button in the header (and on the login page) switches it and
+remembers the choice in `localStorage` (`foodies.theme`). A small script in `index.html` applies it before the first
+paint, `src/theme.ts` keeps it in sync. Leaflet's controls are mapped onto the same tokens.
 
 ## Layout
 
@@ -110,7 +109,8 @@ src/api/      fetch wrapper, endpoint functions, SSE reader, TS types, mock API
 src/genui/    OpenUI library, components, prompt options, split()
 src/chat/     chat page, sidebar, messages, composer, memory drawer, feedback
 src/admin/    admin pages
-src/i18n/     en/ar dictionaries, useI18n(), money/date formatting
+src/i18n/     en/ar (Saudi dialect) dictionaries, useI18n(), money/date formatting
+src/theme.ts  light/dark theme (OS default, saved choice)
 genui/        generated prompt.txt (+ spec)
 ```
 

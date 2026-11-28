@@ -8,16 +8,3 @@ export const config = {
   supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? "",
   useMocks: env.VITE_USE_MOCKS === "true",
 };
-
-export const DEMO_PASSWORD = "Foodies#2026";
-
-export const DEMO_ACCOUNTS = [
-  { email: "admin@foodies.demo", note: "platform admin" },
-  { email: "layla@foodies.demo", note: "spice lover" },
-  { email: "omar@foodies.demo", note: "vegetarian, peanut allergy" },
-  { email: "noura@foodies.demo", note: "gluten-free, loves salmon" },
-  { email: "faisal@foodies.demo", note: "burgers and grills" },
-  { email: "reem@foodies.demo", note: "sweet tooth" },
-  { email: "hana@foodies.demo", note: "new user, no history" },
-  { email: "yousef@foodies.demo", note: "new user, no history" },
-];

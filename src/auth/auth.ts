@@ -1,6 +1,6 @@
 // The only module (with supabase.ts) that knows about Supabase. Everything else asks this one for a token.
 import { useEffect, useState } from "react";
-import { config, DEMO_ACCOUNTS, DEMO_PASSWORD } from "../config";
+import { config } from "../config";
 import { supabase } from "./supabase";
 
 const MOCK_KEY = "foodies.mockSession";
@@ -21,8 +21,8 @@ function mockEmail(): string | null {
 
 export async function signIn(email: string, password: string): Promise<void> {
   if (config.useMocks) {
-    const known = DEMO_ACCOUNTS.some((a) => a.email === email.trim().toLowerCase());
-    if (!known || password !== DEMO_PASSWORD) throw new Error("Invalid login credentials");
+    // Any password works; the mock API answers 401 for an email it does not know.
+    if (!email.trim() || !password) throw new Error("Invalid login credentials");
     localStorage.setItem(MOCK_KEY, email.trim().toLowerCase());
     notify(true);
     return;
