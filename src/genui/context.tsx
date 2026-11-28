@@ -6,6 +6,8 @@ export interface GenUIContextValue {
   busy: boolean;
   /** Admin transcript view: components show state but never act. */
   readOnly: boolean;
+  /** A newer assistant reply exists below: its quick replies are out of date and hidden. */
+  stale?: boolean;
 }
 
 export const GenUIContext = createContext<GenUIContextValue>({ busy: false, readOnly: false });

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Feedback } from "../api/types";
 import type { MessageKey } from "../i18n/en";
+import { GenUIContext, useGenUI } from "../genui/context";
 import { useI18n } from "../i18n/i18n";
 import { AssistantMessage, type SendExtras } from "./AssistantMessage";
 import { FeedbackButtons } from "./FeedbackButtons";
@@ -35,6 +36,10 @@ export function MessageList({
   const { t } = useI18n();
   const end = useRef<HTMLDivElement>(null);
   const last = messages[messages.length - 1];
+  const genui = useGenUI();
+  const stale = useMemo(() => ({ ...genui, stale: true }), [genui]);
+  // Quick replies belong to the newest assistant reply only; older ones are hidden.
+  const latestAssistant = [...messages].reverse().find((m) => m.role === "assistant")?.key;
 
   // Keep the newest content in view while it streams.
   useEffect(() => {
@@ -72,7 +77,14 @@ export function MessageList({
                 <i />
               </span>
             )}
-            {m.content && <AssistantMessage content={m.content} streaming={m.streaming} onSend={onSend} />}
+            {m.content &&
+              (m.key === latestAssistant ? (
+                <AssistantMessage content={m.content} streaming={m.streaming} onSend={onSend} />
+              ) : (
+                <GenUIContext.Provider value={stale}>
+                  <AssistantMessage content={m.content} streaming={m.streaming} onSend={onSend} />
+                </GenUIContext.Provider>
+              ))}
             {m.error && (
               <p className="error small">
                 {m.error}{" "}

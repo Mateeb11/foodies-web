@@ -3,10 +3,10 @@ import { z } from "zod";
 import { useGenUI } from "../context";
 
 function QuickRepliesView({ options }: { options: string[] }) {
-  const { busy, readOnly } = useGenUI();
+  const { busy, readOnly, stale } = useGenUI();
   const trigger = useTriggerAction();
   const list = (options ?? []).filter((o) => typeof o === "string" && o.trim()).slice(0, 4);
-  if (!list.length) return null;
+  if (!list.length || stale) return null; // e.g. "Confirm order" under a card that was answered long ago
   return (
     <div className="quick-replies">
       {list.map((option) => (

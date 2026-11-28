@@ -86,6 +86,25 @@ cards = MenuItemCards([{id: "${ITEM.id}", reason: "You rated it 5★"}, {id: "99
     await act(async () => screen.getByText("Show desserts").click());
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ type: "continue_conversation", humanFriendlyMessage: "Show desserts" }));
   });
+
+  it("only the newest assistant reply keeps its quick replies", async () => {
+    const { MessageList } = await import("../chat/MessageList");
+    Element.prototype.scrollIntoView = vi.fn(); // not in jsdom
+    const reply = (option: string) => "Here you go.\n\n```openui-lang\nroot = Reply([q])\nq = QuickReplies([\"" + option + "\"])\n```";
+    render(
+      <MessageList
+        messages={[
+          { key: "a1", role: "assistant", content: reply("Confirm order") },
+          { key: "u1", role: "user", content: "done" },
+          { key: "a2", role: "assistant", content: reply("Rate the dishes") },
+        ]}
+        onSend={() => {}}
+        onRetry={() => {}}
+      />,
+    );
+    expect(await screen.findByText("Rate the dishes")).toBeTruthy();
+    expect(screen.queryByText("Confirm order")).toBeNull();
+  });
 });
 
 describe("allergenLabel", () => {
