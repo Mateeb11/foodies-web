@@ -47,10 +47,6 @@ export function useMenuItems(ids: string[]): { items: Map<string, MenuItemCard |
   return { items: cache, loading };
 }
 
-export function clearMenuItemCache() {
-  cache.clear();
-}
-
 type CardInput = { id: string; reason: string };
 
 function MenuItemCardsView({ items }: { items: CardInput[] }) {

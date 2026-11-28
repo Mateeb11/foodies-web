@@ -126,4 +126,6 @@ genui/        generated prompt.txt (+ spec)
 
 ## Part of Foodies
 
-`foodies-db` → `foodies-core` → `foodies-agent` → `foodies-web`. Each layer only talks to the next one.
+[foodies-db](https://github.com/Mateeb11/foodies-db) → [foodies-core](https://github.com/Mateeb11/foodies-core) → [foodies-agent](https://github.com/Mateeb11/foodies-agent) → [foodies-web](https://github.com/Mateeb11/foodies-web). Each layer only talks to the next one.
+
+**Start here:** the [foodies-agent README](https://github.com/Mateeb11/foodies-agent#start-here) has the overview, the Part 2 challenge, key decisions and eval results.
