@@ -5,7 +5,7 @@ import { signOut } from "../auth/auth";
 import { useI18n } from "../i18n/i18n";
 import { useMe } from "../session";
 import { useTheme } from "../theme";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 
 export function Logo({ large = false }: { large?: boolean }) {
   const { t } = useI18n();
@@ -17,20 +17,24 @@ export function Logo({ large = false }: { large?: boolean }) {
   );
 }
 
+/** Icon + text label; on small screens only the icon shows, so the button must carry `aria-label={label}`. */
+export function IconLabel({ icon, label }: { icon: IconName; label: string }) {
+  return (
+    <>
+      <Icon name={icon} />
+      <span className="hide-sm">{label}</span>
+    </>
+  );
+}
+
 export function LanguageToggle() {
   const { t, locale, setLocale } = useI18n();
+  const other = locale === "ar" ? "en" : "ar";
   return (
-    <button
-      type="button"
-      className="btn btn--ghost btn--sm"
-      lang={locale === "ar" ? "en" : "ar"}
-      aria-label={t("nav.language")}
-      onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-    >
-      <Icon name="languages" />
-      <span className="hide-sm">{t("nav.language")}</span>
+    <button type="button" className="btn btn--ghost btn--sm" lang={other} aria-label={t("nav.language")} onClick={() => setLocale(other)}>
+      <IconLabel icon="languages" label={t("nav.language")} />
       <span className="show-sm" aria-hidden="true">
-        {locale === "ar" ? "EN" : "ع"}
+        {other === "en" ? "EN" : "ع"}
       </span>
     </button>
   );
@@ -56,10 +60,24 @@ export function HeaderActions({ place }: { place: "chat" | "admin" }) {
       <ThemeToggle />
       {place === "chat" && <LanguageToggle />}
       <button type="button" className="btn btn--ghost btn--sm" onClick={() => signOut()} title={me.email} aria-label={t("nav.signOut")}>
-        <Icon name="logOut" />
-        <span className="hide-sm">{t("nav.signOut")}</span>
+        <IconLabel icon="logOut" label={t("nav.signOut")} />
       </button>
     </>
+  );
+}
+
+export function Spinner() {
+  const { t } = useI18n();
+  return <div className="spinner" role="status" aria-label={t("common.loading")} />;
+}
+
+/** Full-page centred state (auth gate, lazy routes, cold start). */
+export function Splash({ children }: { children?: ReactNode }) {
+  return (
+    <div className="splash" aria-live="polite">
+      <Logo large />
+      {children ?? <Spinner />}
+    </div>
   );
 }
 

@@ -6,7 +6,7 @@ import { ApiError } from "../api/client";
 import type { ConversationOverview, Message } from "../api/types";
 import { GenUIContext } from "../genui/context";
 import { localName, useI18n } from "../i18n/i18n";
-import { HeaderActions, Logo } from "../ui/bits";
+import { HeaderActions, IconLabel, Logo } from "../ui/bits";
 import { Icon } from "../ui/icons";
 import type { SendExtras } from "./AssistantMessage";
 import { Composer } from "./Composer";
@@ -151,14 +151,18 @@ export function ChatPage() {
     send(last.text, last.extras);
   }, [send]);
 
-  async function remove(id: string) {
-    setConversations((list) => list?.filter((c) => c.id !== id) ?? null);
-    await api.deleteConversation(id).catch(() => {});
-    if (id === conversationId) navigate("/");
-    refreshList();
-  }
+  const remove = useCallback(
+    async (id: string) => {
+      setConversations((list) => list?.filter((c) => c.id !== id) ?? null);
+      await api.deleteConversation(id).catch(() => {});
+      if (id === conversationId) navigate("/");
+      refreshList();
+    },
+    [conversationId, navigate, refreshList],
+  );
 
   const genui = useMemo(() => ({ busy, readOnly: false }), [busy]);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const restaurantName = restaurant ? localName(locale, restaurant) : null;
 
   return (
@@ -166,13 +170,13 @@ export function ChatPage() {
       <aside className={sidebarOpen ? "sidebar sidebar--open" : "sidebar"}>
         <div className="sidebar__brand">
           <Logo />
-          <button type="button" className="btn btn--ghost btn--icon sidebar__close" aria-label={t("memory.close")} onClick={() => setSidebarOpen(false)}>
+          <button type="button" className="btn btn--ghost btn--icon sidebar__close" aria-label={t("common.close")} onClick={closeSidebar}>
             <Icon name="x" />
           </button>
         </div>
-        <ConversationList conversations={conversations} onDelete={remove} onNavigate={() => setSidebarOpen(false)} />
+        <ConversationList conversations={conversations} onDelete={remove} onNavigate={closeSidebar} />
       </aside>
-      {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <div className="sidebar-backdrop" onClick={closeSidebar} />}
 
       <main className="chat">
         <header className="topbar">
@@ -187,8 +191,7 @@ export function ChatPage() {
           )}
           <span className="spacer" />
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMemoryOpen(true)} aria-label={t("nav.memory")}>
-            <Icon name="sparkles" />
-            <span className="hide-sm">{t("nav.memory")}</span>
+            <IconLabel icon="sparkles" label={t("nav.memory")} />
           </button>
           <HeaderActions place="chat" />
         </header>

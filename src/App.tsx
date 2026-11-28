@@ -6,6 +6,7 @@ import { getAccessToken } from "./auth/auth";
 import { I18nProvider } from "./i18n/i18n";
 import { LoginPage } from "./LoginPage";
 import { RequireAdmin, RequireAuth, RequireCustomer } from "./session";
+import { Splash } from "./ui/bits";
 
 // Code-split by audience: customers never download the admin console, admins never download the chat.
 const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
@@ -31,7 +32,7 @@ export function App() {
   return (
     <I18nProvider onChange={persistLocale}>
       <BrowserRouter>
-        <Suspense fallback={<div className="splash"><div className="spinner" /></div>}>
+        <Suspense fallback={<Splash />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>

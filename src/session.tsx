@@ -5,7 +5,7 @@ import { ApiError } from "./api/client";
 import type { Me } from "./api/types";
 import { signOut, useSession } from "./auth/auth";
 import { useAdoptProfileLocale, useI18n } from "./i18n/i18n";
-import { Logo } from "./ui/bits";
+import { Spinner, Splash } from "./ui/bits";
 
 const MeContext = createContext<Me | null>(null);
 
@@ -13,15 +13,6 @@ export function useMe(): Me {
   const me = useContext(MeContext);
   if (!me) throw new Error("useMe() outside RequireAuth");
   return me;
-}
-
-function Splash({ children }: { children: ReactNode }) {
-  return (
-    <div className="splash" aria-live="polite">
-      <Logo large />
-      {children}
-    </div>
-  );
 }
 
 /** Signed-in gate: loads GET /me once and provides it to the app. */
@@ -59,7 +50,7 @@ export function RequireAuth() {
 
   useAdoptProfileLocale(me?.locale);
 
-  if (!ready) return <Splash><div className="spinner" role="status" aria-label={t("common.loading")} /></Splash>;
+  if (!ready) return <Splash />;
   if (!signedIn) return <Navigate to="/login" replace />;
   if (error) {
     return (
@@ -79,7 +70,7 @@ export function RequireAuth() {
   if (!me) {
     return (
       <Splash>
-        <div className="spinner" role="status" aria-label={t("common.loading")} />
+        <Spinner />
         {slow && (
           <div className="splash__note">
             <p className="splash__title">{t("common.wakingTitle")}</p>

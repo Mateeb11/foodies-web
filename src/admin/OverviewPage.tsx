@@ -86,7 +86,7 @@ export function OverviewPage() {
             <Link to={`/admin/users/${c.user_id}`} className="recent-list__user truncate">
               {c.display_name}
             </Link>
-            <Link to={`/admin/conversations/${c.id}`} className="recent-list__title truncate" dir="auto">
+            <Link to={`/admin/conversations/${c.id}`} className="recent-list__title truncate">
               {c.title || "Untitled"}
             </Link>
             <span className="muted small recent-list__meta">

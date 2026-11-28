@@ -1,9 +1,11 @@
+import { memo } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import type { ConversationOverview } from "../api/types";
 import { formatRelative, useI18n } from "../i18n/i18n";
 import { Icon } from "../ui/icons";
 
-export function ConversationList({
+/** Memoised: the chat page re-renders on every streamed token, the sidebar does not need to. */
+export const ConversationList = memo(function ConversationList({
   conversations,
   onDelete,
   onNavigate,
@@ -32,12 +34,12 @@ export function ConversationList({
         {conversations?.map((c) => (
           <li key={c.id}>
             <NavLink to={`/c/${c.id}`} className={({ isActive }) => (isActive ? "conv conv--active" : "conv")} onClick={onNavigate}>
-              <span className="conv__title truncate" dir="auto">{c.title || "…"}</span>
+              <span className="conv__title truncate">{c.title || "…"}</span>
               <span className="conv__time">{formatRelative(locale, c.updated_at)}</span>
             </NavLink>
             <button
               type="button"
-              className="conv__delete"
+              className="icon-btn conv__delete"
               aria-label={t("nav.delete")}
               title={t("nav.delete")}
               onClick={() => confirm(t("nav.deleteConfirm")) && onDelete(c.id)}
@@ -49,4 +51,4 @@ export function ConversationList({
       </ul>
     </nav>
   );
-}
+});

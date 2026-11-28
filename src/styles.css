@@ -25,6 +25,8 @@
   --radius: 14px;
   --radius-sm: 10px;
   --accent-line: color-mix(in srgb, var(--primary) 40%, transparent);
+  --ring: 0 0 0 3px var(--accent-line);
+  --shadow-sm: 0 1px 2px rgb(60 40 20 / 10%);
   --sidebar: 280px;
   color-scheme: light;
   accent-color: var(--primary);
@@ -95,7 +97,17 @@ a {
 .icon {
   flex-shrink: 0;
 }
-* {
+/* One line of model/user text in either language: direction follows its own first strong character. */
+.conv__title,
+.dish__name,
+.dish__desc,
+.recent-list__title {
+  unicode-bidi: plaintext;
+}
+.convs,
+.chat__scroll,
+.drawer,
+.table-wrap {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
@@ -266,20 +278,18 @@ pre {
 .input {
   width: 100%;
   padding: 0.6rem 0.8rem;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-}
-.input {
   min-height: 2.75rem;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--accent-line);
+  box-shadow: var(--ring);
 }
 .input--sm {
   min-height: 2.25rem;
@@ -539,7 +549,7 @@ pre {
   align-items: center;
   justify-content: space-between;
   min-height: 3.5rem;
-  padding: 0.5rem 0.75rem 0.25rem 1rem;
+  padding-block: 0.5rem 0.25rem;
   padding-inline: 1rem 0.75rem;
 }
 .sidebar__close {
@@ -552,6 +562,10 @@ pre {
 }
 .convs__label {
   margin: 1rem 0.25rem 0.35rem;
+}
+/* Small uppercase section label (sidebar, memory drawer). */
+.convs__label,
+.drawer h3 {
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -570,11 +584,9 @@ pre {
   display: grid;
   padding-block: 0.5rem;
   padding-inline: 0.6rem 2rem;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   text-decoration: none;
-}
-.conv {
   transition: background 0.15s;
 }
 .conv:hover {
@@ -595,15 +607,8 @@ pre {
   inset-inline-end: 0.3rem;
   inset-block-start: 50%;
   translate: 0 -50%;
-  display: grid;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
   opacity: 0;
   transition: opacity 0.15s, color 0.15s, background 0.15s;
 }
@@ -678,7 +683,7 @@ pre {
   border-end-end-radius: 6px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  box-shadow: 0 1px 2px rgb(60 40 20 / 10%);
+  box-shadow: var(--shadow-sm);
 }
 .bubble--assistant {
   justify-self: stretch;
@@ -774,7 +779,7 @@ pre {
 }
 .composer:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--accent-line), var(--shadow);
+  box-shadow: var(--ring), var(--shadow);
 }
 .composer textarea {
   flex: 1;
@@ -792,6 +797,7 @@ pre {
   height: 40px;
   padding: 0;
   flex-shrink: 0;
+  transform: scaleX(var(--flip));
 }
 .composer__send:disabled {
   opacity: 1;
@@ -799,9 +805,7 @@ pre {
   border-color: var(--surface-2);
   color: var(--muted);
 }
-.composer__send {
-  transform: scaleX(var(--flip));
-}
+
 
 /* ---------- memory drawer */
 .drawer {
@@ -825,11 +829,6 @@ pre {
   }
 }
 .drawer h3 {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
   margin-block-end: 0.6rem;
 }
 .drawer section + section {
@@ -886,16 +885,15 @@ pre {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 0.75rem;
 }
-.dish {
-  transition: border-color 0.15s;
-}
-.dish:hover {
-  border-color: var(--accent-line);
-}
+
 .dish {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  transition: border-color 0.15s;
+}
+.dish:hover {
+  border-color: var(--accent-line);
 }
 .dish__head {
   display: flex;
@@ -905,7 +903,6 @@ pre {
 }
 .dish__name {
   margin: 0;
-  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 .dish__price {
@@ -1084,7 +1081,7 @@ button.star {
 }
 .picker__map {
   height: 260px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
   z-index: 0;
@@ -1210,7 +1207,7 @@ button.star {
   background: var(--green-soft);
   color: var(--green);
   padding: 0.6rem 0.8rem;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   margin-block: 0 0.9rem;
 }
 .table-wrap {
@@ -1228,7 +1225,7 @@ button.star {
   border-block-end: 1px solid var(--border);
   vertical-align: top;
 }
-.table tbody tr:hover td {
+.table tbody tr:hover {
   background: color-mix(in srgb, var(--surface-2) 50%, transparent);
 }
 .table th {
@@ -1347,13 +1344,11 @@ button.star {
   }
   .sidebar--open {
     transform: none;
+    box-shadow: var(--shadow);
   }
   .topbar__menu,
   .sidebar__close {
     display: inline-flex;
-  }
-  .sidebar--open {
-    box-shadow: var(--shadow);
   }
   .topbar--admin {
     flex-wrap: wrap;
@@ -1373,32 +1368,6 @@ button.star {
   }
 }
 
-@media (max-width: 640px) {
-  .hide-sm {
-    display: none;
-  }
-  .show-sm {
-    display: inline;
-  }
-  .topbar {
-    padding-inline: 0.5rem;
-  }
-  .chip--restaurant {
-    max-inline-size: 45vw;
-  }
-  .chat__scroll {
-    padding: 1rem 0.75rem;
-  }
-  .chat__composer {
-    padding-inline: 0.75rem;
-  }
-  .admin__main {
-    padding-inline: 0.75rem;
-  }
-  .stat__value {
-    font-size: 1.5rem;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1496,12 +1465,10 @@ button.star {
   grid-area: users;
   color: var(--muted);
 }
-.bars__users a,
-.recent-list__user {
+.bars__users a {
   text-decoration: none;
 }
-.bars__users a:hover,
-.recent-list__user:hover {
+.bars__users a:hover {
   text-decoration: underline;
 }
 .recent-list {
@@ -1522,6 +1489,10 @@ button.star {
 }
 .recent-list__user {
   font-weight: 600;
+  text-decoration: none;
+}
+.recent-list__user:hover {
+  text-decoration: underline;
 }
 .recent-list__title:hover {
   text-decoration: underline;
@@ -1538,5 +1509,29 @@ button.star {
   .recent-list li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.15rem;
+  }
+  .hide-sm {
+    display: none;
+  }
+  .show-sm {
+    display: inline;
+  }
+  .topbar {
+    padding-inline: 0.5rem;
+  }
+  .chip--restaurant {
+    max-inline-size: 45vw;
+  }
+  .chat__scroll {
+    padding: 1rem 0.75rem;
+  }
+  .chat__composer {
+    padding-inline: 0.75rem;
+  }
+  .admin__main {
+    padding-inline: 0.75rem;
+  }
+  .stat__value {
+    font-size: 1.5rem;
   }
 }

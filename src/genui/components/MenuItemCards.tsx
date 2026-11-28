@@ -95,12 +95,9 @@ function MenuItemCardsView({ items }: { items: CardInput[] }) {
                 </span>
               ))}
             </div>
-            {item.description && (
-              <p className="dish__desc" dir="auto">
-                {item.description}
-              </p>
-            )}
+            {item.description && <p className="dish__desc">{item.description}</p>}
             {reason && (
+              // dir, not just bidi: the accent bar (border-inline-start) must sit beside the text's own start.
               <p className="dish__reason" dir="auto">
                 {reason}
               </p>
