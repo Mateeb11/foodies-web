@@ -47,8 +47,10 @@ function OrderCardView({ orderId }: { orderId: string }) {
   const [comments, setComments] = useState<Record<string, string>>({});
   const valid = UUID.test(orderId ?? "");
 
+  // Load on mount, and again whenever a reply finishes (`busy` → false): the agent may have replaced this
+  // draft with a newer cart, which cancels it.
   useEffect(() => {
-    if (!valid) return;
+    if (!valid || (busy && order)) return;
     let alive = true;
     api
       .order(orderId)
@@ -57,7 +59,8 @@ function OrderCardView({ orderId }: { orderId: string }) {
     return () => {
       alive = false;
     };
-  }, [orderId, valid]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `order` only gates the first load
+  }, [orderId, valid, busy]);
 
   // Poll while the kitchen is working on it; stop when served/cancelled or unmounted.
   const status = order?.status;
@@ -156,6 +159,8 @@ function OrderCardView({ orderId }: { orderId: string }) {
 
       {error && <p className="error small">{error}</p>}
 
+      {order.status === "cancelled" && <p className="muted small">{t("order.replaced")}</p>}
+
       {!readOnly && order.status === "draft" && (
         <div className="row">
           <button
@@ -197,7 +202,6 @@ function OrderCardView({ orderId }: { orderId: string }) {
         </div>
       )}
       {order.status === "served" && unrated.length === 0 && (
-
         <p className="order__thanks">{t("order.thanks")}</p>
       )}
     </article>

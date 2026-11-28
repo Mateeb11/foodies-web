@@ -96,6 +96,7 @@ export const en = {
   "order.rateSubmit": "Submit ratings",
   "order.commentPlaceholder": "Comment (optional)",
   "order.thanks": "Thanks — I'll remember that.",
+  "order.replaced": "This cart was cancelled or replaced by a newer one.",
   "order.notFound": "This order isn't available.",
   "order.stars": "{n} stars",
 

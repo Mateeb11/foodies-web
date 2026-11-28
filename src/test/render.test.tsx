@@ -71,6 +71,13 @@ cards = MenuItemCards([{id: "${ITEM.id}", reason: "You rated it 5★"}, {id: "99
     await waitFor(() => expect(screen.getAllByText("Confirmed").length).toBeGreaterThan(0));
   });
 
+  it("OrderCard shows a replaced draft as cancelled, without Confirm", async () => {
+    vi.mocked(api.order).mockResolvedValueOnce({ ...ORDER, lifecycle: "cancelled", status: "cancelled" });
+    render(<Renderer response={`root = Reply([o])\no = OrderCard("${ORDER.id}")`} library={library} />);
+    expect(await screen.findByText(/replaced by a newer one/)).toBeTruthy();
+    expect(screen.queryByText("Confirm order")).toBeNull();
+  });
+
   it("QuickReplies fires a continue_conversation action with the option text", async () => {
     const onAction = vi.fn();
     render(<Renderer response={`root = Reply([q])\nq = QuickReplies(["Something vegetarian", "Show desserts"])`} library={library} onAction={onAction} />);

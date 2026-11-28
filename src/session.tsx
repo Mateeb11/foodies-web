@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { api } from "./api/api";
+import { ApiError } from "./api/client";
 import type { Me } from "./api/types";
 import { signOut, useSession } from "./auth/auth";
 import { useAdoptProfileLocale, useI18n } from "./i18n/i18n";
@@ -29,8 +30,17 @@ export function RequireAuth() {
     setError(null);
     setSlow(false);
     const timer = setTimeout(() => setSlow(true), 4000);
-    api
-      .me()
+    const started = Date.now();
+    // While the free-tier server wakes up, requests fail or get a 502/503: keep retrying for ~90 s.
+    const attempt = (): Promise<Me> =>
+      api.me().catch(async (e: unknown) => {
+        const waking = e instanceof ApiError && (e.status === 0 || e.status >= 502);
+        if (!waking || Date.now() - started > 90_000) throw e;
+        setSlow(true);
+        await new Promise((r) => setTimeout(r, 3000));
+        return attempt();
+      });
+    attempt()
       .then(setMe)
       .catch((e: Error) => setError(e.message))
       .finally(() => clearTimeout(timer));

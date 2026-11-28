@@ -98,6 +98,7 @@ export const ar: Record<MessageKey, string> = {
   "order.rateSubmit": "إرسال التقييم",
   "order.commentPlaceholder": "تعليق (اختياري)",
   "order.thanks": "شكرًا — سأتذكر ذلك.",
+  "order.replaced": "أُلغيت هذه السلة أو استُبدلت بسلة أحدث.",
   "order.notFound": "هذا الطلب غير متاح.",
   "order.stars": "{n} نجوم",
 
