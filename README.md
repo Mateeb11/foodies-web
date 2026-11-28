@@ -7,6 +7,12 @@ every restaurant on the platform, plus an admin console. React 19 + Vite + TypeS
 It talks **only** to the `foodies-agent` HTTP API. Supabase JS is used solely in `src/auth/` to sign in and
 read the access token, which is sent to the agent as `Authorization: Bearer …`.
 
+## Live demo
+
+- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
+  request after a while takes up to about a minute; the app shows a "waking up" note and retries.
+
 ## Pages
 
 | Path | Who | What |
@@ -79,7 +85,8 @@ npm run genui:prompt # regenerate genui/prompt.txt from the component library
 
 Import the repo as a Vite project (build `npm run build`, output `dist`), set the four env vars, deploy.
 `vercel.json` rewrites every path to `index.html` so deep links like `/c/:id` and `/admin/users/:id` work. Add the
-Vercel URL to the agent's `ALLOWED_ORIGINS`.
+Vercel URL to the agent's `ALLOWED_ORIGINS`. Live: https://foodies-taste.vercel.app (Git-connected: pushes to
+`main` deploy to production).
 
 ## Demo accounts
 
@@ -110,7 +117,7 @@ genui/        generated prompt.txt (+ spec)
 ## Known limitations
 
 - The agent runs on Render's free tier and sleeps when idle, so the first request can take about 50 s. The app
-  shows a "waking up" note.
+  pings `/health` on load, shows a "waking up" note and retries `/me` for up to 90 s.
 - Replies stream once; a stream that drops mid-reply is not resumed (the user can press Retry). Switching
   conversations mid-stream stops updating the old one on screen, but the server still finishes that turn.
 - The admin console is English-only. Menu descriptions stay English in the Arabic UI (names are localised).

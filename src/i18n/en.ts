@@ -31,6 +31,7 @@ export const en = {
   "chat.suggest.1": "I'm at Spice Route — what should I get?",
   "chat.suggest.2": "Find a restaurant near me",
   "chat.suggest.3": "What do you know about my tastes?",
+  "chat.unavailable": "The assistant is unavailable right now.",
   "chat.error": "Something went wrong.",
   "chat.retry": "Try again",
   "chat.loading": "Loading conversation…",

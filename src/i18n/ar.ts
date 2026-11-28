@@ -33,6 +33,7 @@ export const ar: Record<MessageKey, string> = {
   "chat.suggest.1": "أنا في سبايس روت — ماذا أطلب؟",
   "chat.suggest.2": "ابحث عن مطعم قريب مني",
   "chat.suggest.3": "ماذا تعرف عن ذوقي؟",
+  "chat.unavailable": "المساعد غير متاح حاليًا.",
   "chat.error": "حدث خطأ ما.",
   "chat.retry": "حاول مجددًا",
   "chat.loading": "جارٍ تحميل المحادثة…",

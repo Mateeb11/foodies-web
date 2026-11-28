@@ -118,7 +118,7 @@ export function ChatPage() {
               update((m) => ({ ...m, id: ev.data.message_id, content: ev.data.content, feedback: null }));
               break;
             case "error":
-              update((m) => ({ ...m, error: ev.data.message || t("chat.error") }));
+              update((m) => ({ ...m, error: ev.data.code === "model_error" ? t("chat.unavailable") : ev.data.message || t("chat.error") }));
               break;
             case "done":
               break;
